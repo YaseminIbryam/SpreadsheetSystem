@@ -8,6 +8,8 @@ target_sources(
     PRIVATE
         "library.cpp"
         "library.h"
+        "calculator.cpp"
+        "calculator.h"
 )
 
 target_link_libraries(
