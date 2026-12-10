@@ -12,7 +12,6 @@ target_link_libraries(
 target_sources(
     unit-tests
     PRIVATE
-        "test-library.cpp"
         "test-calculator.cpp"
 )
 

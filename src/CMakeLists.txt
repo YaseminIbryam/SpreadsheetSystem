@@ -6,8 +6,6 @@ set_target_properties(samplelib PROPERTIES OUTPUT_NAME "sample")
 target_sources(
     samplelib
     PRIVATE
-        "library.cpp"
-        "library.h"
         "calculator.cpp"
         "calculator.h"
 )
