@@ -1,5 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
+#include <stdexcept>
 #include "tokenizer.h"
+
 
 namespace
 {
@@ -70,4 +72,52 @@ TEST_CASE("tokenize: parentheses")
 {
     REQUIRE(describe(tokenize("(1+2)")) ==
             "LeftParen(() Number(1) Operator(+) Number(2) RightParen())");
+}
+
+TEST_CASE("tokenize: address")
+{
+    REQUIRE(describe(tokenize("C32")) == "Address(C32)");
+}
+
+TEST_CASE("tokenize: address with several letters")
+{
+    REQUIRE(describe(tokenize("ABC5")) == "Address(ABC5)");
+}
+
+TEST_CASE("tokenize: address is case-insensitive")
+{
+    REQUIRE(describe(tokenize("a1")) == "Address(A1)");
+}
+
+TEST_CASE("tokenize: function name before a parenthesis")
+{
+    REQUIRE(describe(tokenize("IF(")) == "Function(IF) LeftParen(()");
+}
+
+TEST_CASE("tokenize: booleans")
+{
+    REQUIRE(describe(tokenize("TRUE")) == "Bool(TRUE)");
+    REQUIRE(describe(tokenize("false")) == "Bool(FALSE)");
+}
+
+TEST_CASE("tokenize: bool followed by digits is an address")
+{
+    REQUIRE(describe(tokenize("TRUE67")) == "Address(TRUE67)");
+    REQUIRE(describe(tokenize("FALSE86")) == "Address(FALSE86)");
+}
+
+TEST_CASE("tokenize: an unknown word is an error")
+{
+    REQUIRE_THROWS_AS(tokenize("hello"), std::invalid_argument);
+}
+
+TEST_CASE("tokenize: letters, digits, letters is an error")
+{
+    REQUIRE_THROWS_AS(tokenize("A1B"), std::invalid_argument);
+}
+
+TEST_CASE("tokenize: a whole formula body")
+{
+    REQUIRE(describe(tokenize("IF(A1; 1/A1; B2) + B3 * 10")) ==
+            "Function(IF) LeftParen(() Address(A1) Semicolon(;) Number(1) Operator(/) Address(A1) Semicolon(;) Address(B2) RightParen()) Operator(+) Address(B3) Operator(*) Number(10)");
 }
