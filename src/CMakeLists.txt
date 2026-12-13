@@ -8,6 +8,8 @@ target_sources(
     PRIVATE
         "calculator.cpp"
         "calculator.h"
+        "tokenizer.cpp"
+        "tokenizer.h"
 )
 
 target_link_libraries(

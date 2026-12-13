@@ -13,6 +13,7 @@ target_sources(
     unit-tests
     PRIVATE
         "test-calculator.cpp"
+        "test-tokenizer.cpp"
 )
 
 # Automatically register all tests
