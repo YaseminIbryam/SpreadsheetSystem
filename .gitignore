@@ -11,3 +11,4 @@
 
 # Developer-specific CMake presets
 /CMakeUserPresets.json
+docs/design.md
