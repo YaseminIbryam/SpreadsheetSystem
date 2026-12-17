@@ -121,3 +121,50 @@ TEST_CASE("tokenize: a whole formula body")
     REQUIRE(describe(tokenize("IF(A1; 1/A1; B2) + B3 * 10")) ==
             "Function(IF) LeftParen(() Address(A1) Semicolon(;) Number(1) Operator(/) Address(A1) Semicolon(;) Address(B2) RightParen()) Operator(+) Address(B3) Operator(*) Number(10)");
 }
+
+TEST_CASE("tokenize: a valid date")
+{
+    REQUIRE(describe(tokenize("2022-10-01")) == "Date(2022-10-01)");
+}
+
+TEST_CASE("tokenize: date-like text that is subtraction")
+{
+    REQUIRE(describe(tokenize("2022-10-011")) ==
+            "Number(2022) Operator(-) Number(10) Operator(-) Number(011)");
+    REQUIRE(describe(tokenize("32022-10-01")) ==
+            "Number(32022) Operator(-) Number(10) Operator(-) Number(01)");
+}
+
+TEST_CASE("tokenize: month out of range is not a date")
+{
+    REQUIRE(describe(tokenize("2022-00-10")) ==
+            "Number(2022) Operator(-) Number(00) Operator(-) Number(10)");
+    REQUIRE(describe(tokenize("2022-13-01")) ==
+            "Number(2022) Operator(-) Number(13) Operator(-) Number(01)");
+}
+
+TEST_CASE("tokenize: day out of range is not a date")
+{
+    REQUIRE(describe(tokenize("2022-10-00")) ==
+            "Number(2022) Operator(-) Number(10) Operator(-) Number(00)");
+    REQUIRE(describe(tokenize("2022-04-31")) ==
+            "Number(2022) Operator(-) Number(04) Operator(-) Number(31)");
+}
+
+TEST_CASE("tokenize: leap years")
+{
+    REQUIRE(describe(tokenize("2024-02-29")) == "Date(2024-02-29)");
+    REQUIRE(describe(tokenize("2000-02-29")) == "Date(2000-02-29)");
+    REQUIRE(describe(tokenize("2023-02-29")) ==
+            "Number(2023) Operator(-) Number(02) Operator(-) Number(29)");
+    REQUIRE(describe(tokenize("1900-02-29")) ==
+            "Number(1900) Operator(-) Number(02) Operator(-) Number(29)");
+}
+
+TEST_CASE("tokenize: month lengths around July and August")
+{
+    REQUIRE(describe(tokenize("2022-07-31")) == "Date(2022-07-31)");
+    REQUIRE(describe(tokenize("2022-08-31")) == "Date(2022-08-31)");
+    REQUIRE(describe(tokenize("2022-09-31")) ==
+            "Number(2022) Operator(-) Number(09) Operator(-) Number(31)");
+}
