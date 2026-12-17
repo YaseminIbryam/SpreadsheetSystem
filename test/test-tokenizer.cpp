@@ -168,3 +168,23 @@ TEST_CASE("tokenize: month lengths around July and August")
     REQUIRE(describe(tokenize("2022-09-31")) ==
             "Number(2022) Operator(-) Number(09) Operator(-) Number(31)");
 }
+
+TEST_CASE("tokenize: string in quotes")
+{
+    REQUIRE(describe(tokenize("\"hello world\"")) == "String(hello world)");
+}
+
+TEST_CASE("tokenize: semicolon inside a string stays in the string")
+{
+    REQUIRE(describe(tokenize("\"hi;there\"")) == "String(hi;there)");
+}
+
+TEST_CASE("tokenize: empty string")
+{
+    REQUIRE(describe(tokenize("\"\"")) == "String()");
+}
+
+TEST_CASE("tokenize: string without closing quote is an error")
+{
+    REQUIRE_THROWS_AS(tokenize("\"abc"), std::invalid_argument);
+}

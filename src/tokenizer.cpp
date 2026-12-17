@@ -16,7 +16,6 @@ char upper(const char ch) {
     return ch;
 }
 
-//don't forget !=
 bool isOperator(const char ch) {
     return ch == '<' || 
     ch == '>' || 
@@ -27,12 +26,6 @@ bool isOperator(const char ch) {
     ch == '*' ||
     ch == '^';
 }
-
-
-
-// TokenType& getTokenType(const std::string& text) {
-//     if(text == "")
-// }
 bool isAddress(const std::string& str) {
     std::size_t letters = 0;
     while(isLetter(str[letters])) {
@@ -174,12 +167,25 @@ std::vector<Token> tokenize(const std::string &input)
                 throw std::invalid_argument("unexpected token: " + tokenText);
             }
         }
+        else if( c == '"') {
+            while (++i < size && input[i] != '"')
+            {
+                tokenText += input[i];
+            }
+            if(i == size) {
+                throw std::invalid_argument("Missing closing quote (\")");
+            }
+            else {
+                tokenType = TokenType::String;
+                ++i;
+            }
+        }
         else if(isOperator(c)) {
             tokenText = c;
             tokenType = TokenType::Operator;
             ++i;
         }
-        else if(c == '!' && i + 1 < size && input[i + 1] == '=') {
+        else if(c == '!' && i + 1 < size && input[i + 1] == '=') { // За !=
             tokenText = "!=";
             tokenType = TokenType::Operator;
             i += 2;
