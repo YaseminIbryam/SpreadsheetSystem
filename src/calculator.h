@@ -1,4 +1,4 @@
 #pragma once
 #include <string>
 
-double evaluate(const std::string &expression);
+double calculate(const std::string &expression);

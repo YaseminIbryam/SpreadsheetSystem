@@ -10,6 +10,16 @@ target_sources(
         "calculator.h"
         "tokenizer.cpp"
         "tokenizer.h"
+        "parser.cpp"
+        "parser.h"
+        "node.cpp"
+        "node.h"
+        "chars.h"
+        "date.cpp"
+        "date.h"
+        "value.cpp"
+        "value.h"
+
 )
 
 target_link_libraries(

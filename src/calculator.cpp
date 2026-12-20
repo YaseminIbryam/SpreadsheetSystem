@@ -1,6 +1,11 @@
 #include "calculator.h"
+#include "tokenizer.h"
+#include "parser.h"
 
-double evaluate(const std::string &)
+double calculate(const std::string &expression)
 {
-    return 0; 
+    std::vector<Token> tokens = tokenize(expression);
+    Parser parser(tokens);
+    std::unique_ptr<Node> root = parser.parse();
+    return root->evaluate();
 }

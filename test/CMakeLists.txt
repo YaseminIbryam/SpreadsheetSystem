@@ -14,6 +14,8 @@ target_sources(
     PRIVATE
         "test-calculator.cpp"
         "test-tokenizer.cpp"
+        "test-parser.cpp"
+        "test-value.cpp"
 )
 
 # Automatically register all tests
