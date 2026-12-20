@@ -46,7 +46,7 @@ namespace
         return result;
     }
 
-} // namespace
+}
 
 TEST_CASE("tokenize: number, operator, number")
 {
