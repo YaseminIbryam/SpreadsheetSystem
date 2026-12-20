@@ -28,3 +28,12 @@ inline bool isOperator(const char ch)
            ch == '*' ||
            ch == '^';
 }
+
+inline std::string upperStr(std::string s)
+{
+    for (char &ch : s)
+    {
+        ch = upper(ch);
+    }
+    return s;
+}

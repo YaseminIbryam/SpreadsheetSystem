@@ -30,10 +30,11 @@ public:
     static Value boolean(const bool b);
     static Value date(const long long days);
 
+    Value defaultOf(const ValueType t) const;
     bool isEmpty() const;
     double toNumber() const;
     std::string toString() const;
     bool toBool() const;
     Date toDate() const;
-    int compare(const Value &other) const; // <0, 0, >0 по правилата за подредба в design.md
+    int compare(const Value &other) const; // <0, 0, >0 
 };

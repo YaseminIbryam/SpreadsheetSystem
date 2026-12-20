@@ -46,6 +46,7 @@ TEST_CASE("Value: to bool")
     REQUIRE(Value::number(-1).toBool() == true);
     REQUIRE(Value::text("x").toBool() == true);
     REQUIRE(Value::boolean(true).toBool() == true);
+    
 }
 
 TEST_CASE("Value: string to number edge cases")
@@ -69,18 +70,24 @@ TEST_CASE("Value: date to number and string")
     REQUIRE(Value::date(-1).toString() == "1969-12-31");
 }
 
-// TEST_CASE("Value: to date")
-// {
-//     REQUIRE(Value().toDate() == 0);
-//     REQUIRE(Value::number(86400).toDate() == 1);
-//     REQUIRE(Value::number(86399).toDate() == 0);
-//     REQUIRE(Value::number(-1).toDate() == -1);
-//     REQUIRE(Value::text("2022-10-01").toDate() == 19266);
-//     REQUIRE(Value::text("hello").toDate() == 0);
-//     REQUIRE(Value::text("2022-13-01").toDate() == 0);
-//     REQUIRE(Value::boolean(true).toDate() == 0);
-// }
+TEST_CASE("Value: to date")
+{
+    REQUIRE(Value().toDate().days == 0);
+    REQUIRE(Value::number(86400).toDate().days == 1);
+    REQUIRE(Value::number(86399).toDate().days == 0);
+    REQUIRE(Value::number(-1).toDate().days == -1);
+    REQUIRE(Value::text("2022-10-01").toDate().days == 19266);
+    REQUIRE(Value::text("hello").toDate().days == 0);
+    REQUIRE(Value::text("2022-13-01").toDate().days == 0);
+    REQUIRE(Value::boolean(true).toDate().days == 0);
+}
 
+TEST_CASE("Value: a real timestamp converts to a date")
+{
+    REQUIRE(Value::number(1664582400).toDate().days == 19266);
+    REQUIRE_THROWS_AS(Value::number(1e18).toDate(), std::runtime_error);
+    REQUIRE_THROWS_AS(Value::number(-1e18).toDate(), std::runtime_error);
+}
 TEST_CASE("Value::compare: same types")
 {
     REQUIRE(Value::number(1).compare(Value::number(2)) < 0);

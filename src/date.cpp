@@ -1,5 +1,7 @@
 #include "date.h"
 #include "chars.h"
+const long long minDays = daysFromCivil(1, 1, 1);
+const long long maxDays = daysFromCivil(9999, 12, 31);
 bool isLeapYear(const int year)
 {
     if (year % 400 == 0)

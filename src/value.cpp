@@ -5,6 +5,7 @@
 #include <stdexcept>
 #include <sstream> // за toString() на число
 #include <iomanip> // за toString() на число
+#include <cmath>
 
 Value Value::number(const double n)
 {
@@ -28,6 +29,23 @@ Value Value::date(const long long days) {
     return v;
 }
 
+Value Value::defaultOf(const ValueType t) const
+{
+    switch (t)
+    {
+    case ValueType::Number:
+        return Value::number(0);
+    case ValueType::Text:
+        return Value::text("");
+    case ValueType::Bool:
+        return Value::boolean(false);
+    case ValueType::Date:
+        return Value::date(0);
+    case ValueType::Empty:
+        return Value();
+    }
+    return Value();
+}
 
 ValueType Value::type() const {
     if (std::holds_alternative<std::monostate>(data)) {
@@ -111,15 +129,20 @@ std::string Value::toString() const {
     case ValueType::Bool:
         return std::get<bool>(data) ? "TRUE" : "FALSE";
     case ValueType::Text:
-    {
         return std::get<std::string>(data);
-    }
     case ValueType::Date:
+    {
+        std::ostringstream out;
         int year = 0;
         int month = 0;
         int day = 0;
         civilFromDays(std::get<Date>(data).days, year, month, day);
-        return std::to_string(year) + "-" + std::to_string(month) + "-" + std::to_string(day);
+        out << std::setfill('0')
+        << std::setw(4) << year << '-'
+        << std::setw(2) << month << '-'
+        << std::setw(2) << day;
+        return out.str();
+    }
     }
     throw std::logic_error("unreachable");
 }
@@ -132,7 +155,6 @@ bool Value::toBool() const {
         return false;
     case ValueType::Number:
     {
-        //return std::get<double>(data) ? true : false;
         return std::get<double>(data);
     }
     case ValueType::Bool:
@@ -151,7 +173,7 @@ bool Value::toBool() const {
 // Булевите стойности се интерпретират винаги като 1970-01-01.
 
 Date Value::toDate() const {
-    Date date;
+    Date date{0};
     switch (type())
     {
     case ValueType::Empty:
@@ -160,11 +182,15 @@ Date Value::toDate() const {
         return date;
     case ValueType::Number:
     {
-        date.days = std::get<double>(data);
+        double days = std::floor(std::get<double>(data)/ 86400.0);
+        if (!(days >= minDays && days <= maxDays))
+            throw std::runtime_error("date out of range");
+        date.days = static_cast<long long>(days);
+        return date;
     }
     case ValueType::Text:
     {
-        std::string s = std::get<std::string>(data);
+        const std::string& s = std::get<std::string>(data);
         if (isValidDate(s)) {
             date.days = daysFromCivil(std::stoi(s.substr(0, 4)), std::stoi(s.substr(5, 2)), std::stoi(s.substr(8, 2)));
         }
@@ -175,7 +201,72 @@ Date Value::toDate() const {
     }
     throw std::logic_error("unreachable");
 }
+// ново
+int rank(const ValueType t) {
+    switch (t)
+    {
+    case ValueType::Number:
+    case ValueType::Date:
+        return 0;
+    case ValueType::Text:
+        return 1;
+    case ValueType::Bool:
+        return 2;
+    }
+    throw std::invalid_argument("Not a valid Value type");
+}
 
 int Value::compare(const Value &other) const {
-    
+    if(type() == other.type()) {
+        switch (type())
+        {
+        case ValueType::Empty:
+            return 0;
+        case ValueType::Bool: 
+        {
+            bool left = std::get<bool>(data);
+            bool right = std::get<bool>(other.data);
+
+            if (left == right)
+                return 0;
+            return left ? 1 : -1;
+        }
+        case ValueType::Number:
+        {
+            double left = std::get<double>(data);
+            double right = std::get<double>(other.data);
+            if (left < right)
+                return -1;
+            if (left > right)
+                return 1;
+            return 0;
+        }
+        case ValueType::Text:
+        {
+            std::string left = upperStr(std::get<std::string>(data));
+            std::string right = upperStr(std::get<std::string>(other.data));
+            if (left == right)
+                return 0;
+            return left > right ? 1 : -1;
+        }
+        case ValueType::Date:
+        {
+            long long left = std::get<Date>(data).days;
+            long long right = std::get<Date>(other.data).days;
+            if (left == right)
+                return 0;
+            return left > right ? 1 : -1;
+        }
+        }
+    }
+    if (isEmpty() && !other.isEmpty())
+        return defaultOf(other.type()).compare(other);
+    if (!isEmpty() && other.isEmpty())
+        return compare(defaultOf(type()));
+    int leftRank = rank(type());
+    int rightRank = rank(other.type());
+    if(leftRank == rightRank) {
+        return number(toNumber()).compare(number(other.toNumber()));
+    }
+    return leftRank > rightRank ? 1 : -1;
 }
