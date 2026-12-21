@@ -7,6 +7,16 @@
 #include <iomanip> // за toString() на число
 #include <cmath>
 
+template <typename T>
+int compVal(const T &a, const T &b)
+{
+    if (a < b)
+        return -1;
+    if (a > b)
+        return 1;
+    return 0;
+}
+
 Value Value::number(const double n)
 {
     Value v;
@@ -205,6 +215,8 @@ Date Value::toDate() const {
 int rank(const ValueType t) {
     switch (t)
     {
+    case ValueType::Empty:
+        break;
     case ValueType::Number:
     case ValueType::Date:
         return 0;
@@ -216,6 +228,8 @@ int rank(const ValueType t) {
     throw std::invalid_argument("Not a valid Value type");
 }
 
+
+
 int Value::compare(const Value &other) const {
     if(type() == other.type()) {
         switch (type())
@@ -224,38 +238,19 @@ int Value::compare(const Value &other) const {
             return 0;
         case ValueType::Bool: 
         {
-            bool left = std::get<bool>(data);
-            bool right = std::get<bool>(other.data);
-
-            if (left == right)
-                return 0;
-            return left ? 1 : -1;
+            return compVal(std::get<bool>(data), std::get<bool>(other.data));
         }
         case ValueType::Number:
         {
-            double left = std::get<double>(data);
-            double right = std::get<double>(other.data);
-            if (left < right)
-                return -1;
-            if (left > right)
-                return 1;
-            return 0;
+            return compVal(std::get<double>(data), std::get<double>(other.data));
         }
         case ValueType::Text:
         {
-            std::string left = upperStr(std::get<std::string>(data));
-            std::string right = upperStr(std::get<std::string>(other.data));
-            if (left == right)
-                return 0;
-            return left > right ? 1 : -1;
+            return compVal(upperStr(std::get<std::string>(data)), upperStr(std::get<std::string>(other.data)));
         }
         case ValueType::Date:
         {
-            long long left = std::get<Date>(data).days;
-            long long right = std::get<Date>(other.data).days;
-            if (left == right)
-                return 0;
-            return left > right ? 1 : -1;
+            return compVal(std::get<Date>(data).days, std::get<Date>(other.data).days);
         }
         }
     }
@@ -266,7 +261,7 @@ int Value::compare(const Value &other) const {
     int leftRank = rank(type());
     int rightRank = rank(other.type());
     if(leftRank == rightRank) {
-        return number(toNumber()).compare(number(other.toNumber()));
+        return compVal(toNumber(), other.toNumber());
     }
     return leftRank > rightRank ? 1 : -1;
 }
