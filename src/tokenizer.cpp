@@ -85,7 +85,7 @@ std::vector<Token> tokenize(const std::string &input)
                 tokenType = TokenType::Function;
             }
             else {
-                throw std::invalid_argument("unexpected token: " + tokenText);
+                throw std::invalid_argument("Unexpected token! Couldn't recognize the token: " + tokenText + " at position " + std::to_string(i));
             }
         }
         else if( c == '"') {
@@ -136,7 +136,7 @@ std::vector<Token> tokenize(const std::string &input)
         }
         else
         {
-            throw std::invalid_argument("unexpected character: " + c);
+            throw std::invalid_argument("Unexpected character: '" + std::string(1,c) + "' at position " + std::to_string(i));
         }
         tokens.push_back({tokenType, tokenText});
         }

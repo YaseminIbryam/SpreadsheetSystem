@@ -87,10 +87,10 @@ std::unique_ptr<Node> Parser::parsePrimary() {
                 }
             }
             default:
-                throw std::invalid_argument("Unexpected token");
+                throw std::invalid_argument("Unexpected token type! Token: " + tokens[pos].text + " at position " + std::to_string(pos));
         }   
     }
-    throw std::invalid_argument("unexpected end of input");
+    throw std::invalid_argument("Unexpected end of input");
 }
 
 Parser::Parser(const std::vector<Token>& tokens) : tokens(tokens) {}
@@ -99,7 +99,7 @@ std::unique_ptr<Node> Parser::parse() {
     std::unique_ptr<Node> root = parseExpression();
     if (pos != tokens.size())
     {
-        throw std::invalid_argument("unexpected token: " + tokens[pos].text);
+        throw std::invalid_argument("Parsing couldn't finish!");
     }
     return root;
 }

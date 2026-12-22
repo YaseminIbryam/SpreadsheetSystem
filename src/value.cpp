@@ -216,7 +216,7 @@ int Value::rank(const ValueType& t) const {
     switch (t)
     {
     case ValueType::Empty:
-        break;
+        throw std::invalid_argument("ValueType::Empty doesn't have a rank");
     case ValueType::Number:
     case ValueType::Date:
         return 0;

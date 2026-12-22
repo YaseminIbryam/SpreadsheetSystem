@@ -7,7 +7,7 @@ TEST_CASE("Value: empty converts to defaults")
     REQUIRE(v.isEmpty());
     REQUIRE(v.toNumber() == 0);
     REQUIRE(v.toString() == "");
-    REQUIRE(v.toBool() == false);
+    CHECK_FALSE(v.toBool());
 }
 
 TEST_CASE("Value: bool to number and string")
@@ -31,33 +31,31 @@ TEST_CASE("Value: string to number looks at the leading characters")
     REQUIRE(Value::text("-123abcdef").toNumber() == -123);
     REQUIRE(Value::text("12.34 BGN").toNumber() == 12.34);
     REQUIRE(Value::text("$56").toNumber() == 0);
-    REQUIRE(Value::text("+5.4").toNumber() == 5.4);
+    REQUIRE(Value::text("-abc").toNumber() == 0);
     REQUIRE(Value::text("abc").toNumber() == 0);
-    REQUIRE(Value::text("-.9").toNumber() == 0);
-    REQUIRE(Value::text("-10.a").toNumber() == -10);
+    REQUIRE(Value::text("7abc").toNumber() == 7);
+    REQUIRE(Value::text("+3").toNumber() == 3);
     REQUIRE(Value::text("").toNumber() == 0);
-}
-
-TEST_CASE("Value: to bool")
-{
-    REQUIRE(Value::number(0).toBool() == false);
-    REQUIRE(Value::text("").toBool() == false);
-    REQUIRE(Value::number(5).toBool() == true);
-    REQUIRE(Value::number(-1).toBool() == true);
-    REQUIRE(Value::text("x").toBool() == true);
-    REQUIRE(Value::boolean(true).toBool() == true);
-    
 }
 
 TEST_CASE("Value: string to number edge cases")
 {
-    REQUIRE(Value::text("5").toNumber() == 5);
-    REQUIRE(Value::text("7abc").toNumber() == 7);
-    REQUIRE(Value::text("+3").toNumber() == 3);
+    REQUIRE(Value::text("+5.4").toNumber() == 5.4);
     REQUIRE(Value::text("-").toNumber() == 0);
-    REQUIRE(Value::text("-abc").toNumber() == 0);
     REQUIRE(Value::text("12.x").toNumber() == 12);
     REQUIRE(Value::text("1.5.3").toNumber() == 1.5);
+    REQUIRE(Value::text("-10.a").toNumber() == -10);
+    REQUIRE(Value::text("-.9").toNumber() == 0);
+}
+
+TEST_CASE("Value: to bool")
+{
+    CHECK_FALSE(Value::number(0).toBool());
+    CHECK_FALSE(Value::text("").toBool());
+    CHECK(Value::number(5).toBool());
+    CHECK(Value::number(-1).toBool());
+    CHECK(Value::text("x").toBool());
+    CHECK(Value::boolean(true).toBool());
 }
 
 
@@ -119,4 +117,5 @@ TEST_CASE("Value::compare: strings ignore case")
 {
     REQUIRE(Value::text("a").compare(Value::text("A")) == 0);
     REQUIRE(Value::text("a").compare(Value::text("B")) < 0);
+    REQUIRE(Value::text("ZZZZZZ").compare(Value::text("zzzzzzzzzzz")) > 0);
 }
