@@ -2,48 +2,49 @@
 #include <stdexcept>
 #include <utility>
 #include <cmath>
-NumberNode::NumberNode(double value) : value(value) {}
-double NumberNode::evaluate() const
+LiteralNode::LiteralNode(Value value) : value(value) {}
+Value LiteralNode::evaluate(const Table& ) const
 {
     return value;
 }
 
 UnaryNode::UnaryNode(char op, std::unique_ptr<Node> right) : op(op), right(std::move(right)) {}
-double UnaryNode::evaluate() const {
-    double r = right->evaluate();
+Value UnaryNode::evaluate(const Table &table) const
+{
+    double r = right->evaluate(table).toNumber();
     switch (op)
     {
     case '+':
-        return r;
+        return Value::number(r);
     case '-':
-        return -r;
+        return Value::number(-r);
     default:
         throw std::invalid_argument("unsupported operator");
     }
 }
 BinaryNode::BinaryNode(char op, std::unique_ptr<Node> left,std::unique_ptr<Node> right) : op(op), left(std::move(left)), right(std::move(right)) {}
-double BinaryNode::evaluate() const
+Value BinaryNode::evaluate(const Table &table) const
 {
-    double l = left->evaluate();
-    double r = right->evaluate();
+    double l = left->evaluate(table).toNumber();
+    double r = right->evaluate(table).toNumber();
     switch (op)
     {
     case '+':
-        return l + r;
+        return Value::number(l + r);
     case '-':
-        return l - r;
+        return Value::number(l - r);
     case '*':
-        return l * r;
+        return Value::number(l * r);
     case '/':
         if (r == 0)
             throw std::runtime_error("division by zero");
-        return l / r;
+        return Value::number(l / r);
     case '^': 
     {
         double result = std::pow(l, r);
         if (!std::isfinite(result))
             throw std::runtime_error("invalid power");
-        return result;
+        return Value::number(result);
     }
     default:
         throw std::invalid_argument("unsupported operator");

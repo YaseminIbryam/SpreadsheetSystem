@@ -1,4 +1,5 @@
 #pragma once
 #include <string>
+#include "value.h"
 
-double calculate(const std::string &expression);
+Value calculate(const std::string &expression);

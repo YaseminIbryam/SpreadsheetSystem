@@ -71,7 +71,7 @@ std::unique_ptr<Node> Parser::parsePrimary() {
             {
                 double value = std::stod(tokens[pos].text);
                 ++pos;
-                return std::make_unique<NumberNode>(value);
+                return std::make_unique<LiteralNode>(Value::number(value));
             }
             case TokenType::LeftParen:
             {

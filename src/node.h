@@ -1,21 +1,23 @@
 #pragma once
 #include <memory>
+#include "value.h"
+#include "table.h"
 
 class Node
 {
 public:
     virtual ~Node() = default; // заради std::unique_ptr<Node>
-    virtual double evaluate() const = 0;
+    virtual Value evaluate(const Table &table) const = 0;
 };
 
-class NumberNode : public Node
+class LiteralNode : public Node
 {
 private:
-    double value;
+    Value value;
 
 public:
-    NumberNode(double value);
-    double evaluate() const final;
+    LiteralNode(Value value);
+    Value evaluate(const Table& ) const final;
 };
 
 
@@ -26,7 +28,7 @@ private:
     std::unique_ptr<Node> right;
 public:
     UnaryNode(char op, std::unique_ptr<Node> right);
-    double evaluate() const final;
+    Value evaluate(const Table &table) const final;
 };
 
 class BinaryNode : public Node
@@ -38,5 +40,5 @@ private:
 
 public:
     BinaryNode(char op, std::unique_ptr<Node> left,std::unique_ptr<Node> right);
-    double evaluate() const final;
+    Value evaluate(const Table &table) const final;
 };

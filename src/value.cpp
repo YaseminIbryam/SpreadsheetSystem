@@ -8,7 +8,7 @@
 #include <cmath>
 
 template <typename T>
-int compVal(const T &a, const T &b)
+int Value::compVal(const T &a, const T &b) const
 {
     if (a < b)
         return -1;
@@ -212,7 +212,7 @@ Date Value::toDate() const {
     throw std::logic_error("unreachable");
 }
 // ново
-int rank(const ValueType t) {
+int Value::rank(const ValueType& t) const {
     switch (t)
     {
     case ValueType::Empty:

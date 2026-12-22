@@ -19,6 +19,7 @@ target_sources(
         "date.h"
         "value.cpp"
         "value.h"
+        "table.h"
 
 )
 

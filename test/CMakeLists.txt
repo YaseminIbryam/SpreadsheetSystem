@@ -14,6 +14,7 @@ target_sources(
     PRIVATE
         "test-calculator.cpp"
         "test-tokenizer.cpp"
+        "test-date.cpp"
         "test-parser.cpp"
         "test-value.cpp"
 )
