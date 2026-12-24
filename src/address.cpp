@@ -3,6 +3,21 @@
 #include <stdexcept>
 #include <algorithm>
 
+namespace
+{
+    bool splitAddress(const std::string &s, std::size_t &letters, std::size_t &digits)
+    {
+        std::size_t i = 0;
+        while (i < s.size() && isLetter(s[i]))
+            ++i;
+        letters = i;
+        while (i < s.size() && isDigit(s[i]))
+            ++i;
+        digits = i - letters;
+        return letters > 0 && digits > 0 && i == s.size();
+    }
+}
+
 bool CellAddress::operator<(const CellAddress &other) const
 {
     if (row != other.row)
@@ -15,17 +30,7 @@ bool CellAddress::operator<(const CellAddress &other) const
     }
 }
 
-bool splitAddress(const std::string &s, std::size_t &letters, std::size_t &digits)
-{
-    std::size_t i = 0;
-    while (i < s.size() && isLetter(s[i]))
-        ++i;
-    letters = i;
-    while (i < s.size() && isDigit(s[i]))
-        ++i;
-    digits = i - letters;
-    return letters > 0 && digits > 0 && i == s.size();
-}
+
 
 bool isAddress(const std::string &s)
 {

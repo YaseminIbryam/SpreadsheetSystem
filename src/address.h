@@ -8,6 +8,7 @@ struct CellAddress
 };
 bool isAddress(const std::string &str);
 
-CellAddress toCellAddress(const std::string &text); // хвърля std::invalid_argument при невалиден адрес
+CellAddress toCellAddress(const std::string &text);
 
 std::string columnName(unsigned long long col);
+

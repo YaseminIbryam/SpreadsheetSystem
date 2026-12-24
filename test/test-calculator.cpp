@@ -181,3 +181,35 @@ TEST_CASE("calculate: function edge cases and nesting")
     REQUIRE_THROWS_AS(calculate("IF(1; ; 3)", table), std::exception);
     REQUIRE_THROWS_AS(calculate("FOO()", table), std::invalid_argument);
 }
+
+TEST_CASE("calculate: references read the table")
+{
+    Table table;
+    table.setValue(toCellAddress("A1"), Value::number(5));
+    REQUIRE(calculate("A1+2", table).toNumber() == 7);
+    REQUIRE(calculate("a1+2", table).toNumber() == 7);
+    REQUIRE(calculate("A1+A1", table).toNumber() == 10);
+}
+
+TEST_CASE("calculate: an empty cell is 0, empty text and FALSE")
+{
+    Table table;
+    REQUIRE(calculate("B1+2", table).toNumber() == 2);
+    REQUIRE(calculate("B1", table).isEmpty());
+    REQUIRE(calculate("B1=0", table).toBool() == true);
+    REQUIRE(calculate("B1=\"\"", table).toBool() == true);
+}
+
+TEST_CASE("calculate: a reference compares with text ignoring case")
+{
+    Table table;
+    table.setValue(toCellAddress("A1"), Value::text("hi"));
+    REQUIRE(calculate("A1=\"HI\"", table).toBool() == true);
+}
+
+TEST_CASE("calculate: invalid addresses are errors")
+{
+    Table table;
+    REQUIRE_THROWS_AS(calculate("A0+1", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("AAAAAAAAAAAAAA1+1", table), std::invalid_argument);
+}

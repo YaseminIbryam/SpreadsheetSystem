@@ -51,3 +51,11 @@ TEST_CASE("parseAddress: too many letters or digits throws")
     REQUIRE_THROWS_AS(toCellAddress("AAAAAAAAAAAAAA1"), std::invalid_argument);      // 14 букви
     REQUIRE_THROWS_AS(toCellAddress("A12345678901234567890"), std::invalid_argument); // 20 цифри
 }
+
+TEST_CASE("address: ordering is by row first, then by column")
+{
+    REQUIRE((toCellAddress("A1") < toCellAddress("B1"))); // един ред, по-малка колона
+    REQUIRE((toCellAddress("B1") < toCellAddress("A2"))); // по-малкият ред печели
+    REQUIRE(!(toCellAddress("A1") < toCellAddress("A1")));
+    REQUIRE(!(toCellAddress("A2") < toCellAddress("B1")));
+}

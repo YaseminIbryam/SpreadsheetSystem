@@ -11,4 +11,5 @@ private:
 public:
     void setValue(const CellAddress &address, Value value);
     Value get(const CellAddress &address) const;
+    std::size_t size() const;
 };

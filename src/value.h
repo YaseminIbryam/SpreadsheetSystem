@@ -21,7 +21,6 @@ class Value
 {
 private:
     std::variant<std::monostate, double, std::string, bool, Date> data;
-    ValueType type() const;
     Value defaultOf(const ValueType t) const;
     template <typename T>
     int compVal(const T &a, const T &b) const;
@@ -34,6 +33,7 @@ public :
     static Value boolean(const bool b);
     static Value date(const long long days);
 
+    ValueType type() const;
     bool isEmpty() const;
     double toNumber() const;
     std::string toString() const;
