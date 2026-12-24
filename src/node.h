@@ -1,9 +1,10 @@
 #pragma once
 #include <memory>
+#include <vector>
 #include "value.h"
-#include "table.h"
-#include "address.h"
 
+#include "address.h"
+class Table;
 class Node
 {
 public:
@@ -59,15 +60,18 @@ public:
 class FunctionNode :public Node
 {
 private:
-
+    std::string name;
+    std::vector<std::unique_ptr<Node>> args;
 public:
+    FunctionNode(const std::string &name, std::vector<std::unique_ptr<Node>> args);
+    Value evaluate(const Table &table) const final;
 };
 
-// class ReferenceNode : public Node 
-// {
-// private:
-//     CellAddress address;
-// public:
-//     ReferenceNode(const CellAddress&);
-//     Value evaluate(const Table &table) const final;
-// }
+class ReferenceNode : public Node 
+{
+private:
+    CellAddress address;
+public:
+    ReferenceNode(const CellAddress&);
+    Value evaluate(const Table &table) const final;
+};

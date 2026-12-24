@@ -3,6 +3,17 @@
 #include <stdexcept>
 #include <algorithm>
 
+bool CellAddress::operator<(const CellAddress &other) const
+{
+    if (row != other.row)
+    {
+        return row < other.row;
+    }
+    else
+    {
+        return col < other.col;
+    }
+}
 
 bool splitAddress(const std::string &s, std::size_t &letters, std::size_t &digits)
 {

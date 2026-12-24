@@ -1,4 +1,5 @@
 #include "node.h"
+#include "table.h"
 #include <stdexcept>
 #include <utility>
 #include <cmath>
@@ -76,9 +77,71 @@ Value ComparisonNode::evaluate(const Table &table) const {
         throw std::logic_error(std::string("Unexpected operator: ") + op);
     }
 }
+FunctionNode::FunctionNode(const std::string &name, std::vector<std::unique_ptr<Node>> args) : name(name), args(std::move(args)) {}
+Value FunctionNode::evaluate(const Table &table) const {
+    std::size_t size = args.size();
+    if (name == "IF")
+    {
+        if(size != 3) {
+            throw std::invalid_argument(name + " requires 3 arguments, got: " + std::to_string(size));
+        }
+        if(args[0]->evaluate(table).toBool()) {
+            return args[1]->evaluate(table);
+        }
+        else {
+            return args[2]->evaluate(table);
+        }
 
-// ReferenceNode::ReferenceNode(const CellAddress& address) : address(address) {}
+    }
+    else if (name == "NOT")
+    {
+        if (size != 1)
+        {
+            throw std::invalid_argument(name + " requires 1 argument, got: " + std::to_string(size));
+        }
+        return Value::boolean(!(args[0]->evaluate(table).toBool()));
 
-// // Value ReferenceNode::evaluate(const Table &table) {
-    
-// // }
+    }
+    else if (name == "CONCATENATE")
+    {
+        if (size != 2)
+        {
+            throw std::invalid_argument(name + " requires 2 arguments, got: " + std::to_string(size));
+        }
+        return Value::text(args[0]->evaluate(table).toString() + args[1]->evaluate(table).toString());
+    }
+    else if (name == "AND")
+    {
+        if (size < 1)
+        {
+            throw std::invalid_argument(name + " requires 1 or more arguments, got: " + std::to_string(size));
+        }
+        bool res = true;
+        for (const auto& arg : args)
+        {
+            res = arg->evaluate(table).toBool() && res;
+        }
+        return Value::boolean(res);
+    }
+    else if (name == "OR")
+    {
+        if (size < 1)
+        {
+            throw std::invalid_argument(name + " requires 1 or more arguments, got: " + std::to_string(size));
+        }
+        bool res = false;
+        for (const auto &arg : args)
+        {
+            res = arg->evaluate(table).toBool() || res;
+        }
+        return Value::boolean(res);
+    }
+    throw std::invalid_argument("Unknown function: " + name);
+}
+
+
+ReferenceNode::ReferenceNode(const CellAddress& address) : address(address) {}
+
+Value ReferenceNode::evaluate(const Table &table) const{
+    return table.get(address);
+}

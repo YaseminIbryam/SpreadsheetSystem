@@ -112,6 +112,37 @@ std::unique_ptr<Node> Parser::parsePrimary() {
                     throw std::invalid_argument(") expected");
                 }
             }
+            case TokenType::Address: 
+            {
+                ++pos;
+                return std::make_unique<ReferenceNode>(toCellAddress(tokens[pos - 1].text));
+            }
+            case TokenType::Function:
+            {
+                std::string name = tokens[pos].text;
+                ++pos;
+                if (pos >= tokens.size() || tokens[pos].type != TokenType::LeftParen)
+                {
+                    throw std::invalid_argument("( expected");
+                }
+                ++pos; // прескача '('
+                std::vector<std::unique_ptr<Node>> args;
+                if (pos < tokens.size() && tokens[pos].type != TokenType::RightParen)
+                {
+                    args.push_back(parseComparison());
+                    while (pos < tokens.size() && tokens[pos].type == TokenType::Semicolon)
+                    {
+                        ++pos; // прескача ';'
+                        args.push_back(parseComparison());
+                    }
+                }
+                if (pos >= tokens.size() || tokens[pos].type != TokenType::RightParen)
+                {
+                    throw std::invalid_argument(") expected");
+                }
+                ++pos; // прескача ')'
+                return std::make_unique<FunctionNode>(name, std::move(args));
+                }
             case TokenType::Number:
             case TokenType::String:
             case TokenType::Bool:

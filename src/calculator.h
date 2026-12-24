@@ -2,4 +2,5 @@
 #include <string>
 #include "value.h"
 
-Value calculate(const std::string &expression);
+class Table;
+Value calculate(const std::string &expression, const Table &table);

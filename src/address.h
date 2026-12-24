@@ -1,8 +1,10 @@
+#pragma once
 #include <string>
 struct CellAddress
 {
     unsigned long long row;
     unsigned long long col;
+    bool operator<(const CellAddress& other) const;
 };
 bool isAddress(const std::string &str);
 

@@ -18,6 +18,7 @@ target_sources(
         "test-parser.cpp"
         "test-value.cpp"
         "test-address.cpp"
+        "test-table.cpp"
 )
 
 # Automatically register all tests

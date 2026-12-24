@@ -1,92 +1,183 @@
 #include <catch2/catch_test_macros.hpp>
 #include "calculator.h"
+#include "table.h"
+
 
 TEST_CASE("calculate: a single number")
 {
-    REQUIRE(calculate("5").toNumber() == 5);
+    Table table;
+    REQUIRE(calculate("5", table).toNumber() == 5);
 }
 
 TEST_CASE("calculate: sum of products")
 {
-    REQUIRE(calculate("2*3+4").toNumber() == 10);
-    REQUIRE(calculate("2*3+4*5").toNumber() == 26);
-    REQUIRE(calculate("1+2+3").toNumber() == 6);
+    Table table;
+    REQUIRE(calculate("2*3+4", table).toNumber() == 10);
+    REQUIRE(calculate("2*3+4*5", table).toNumber() == 26);
+    REQUIRE(calculate("1+2+3", table).toNumber() == 6);
 }
 
 TEST_CASE("calculate: precedence and parentheses")
 {
-    REQUIRE(calculate("1+2*3").toNumber() == 7);
-    REQUIRE(calculate("(1+2)*3").toNumber() == 9);
+    Table table;
+    REQUIRE(calculate("1+2*3", table).toNumber() == 7);
+    REQUIRE(calculate("(1+2)*3", table).toNumber() == 9);
 }
 
 TEST_CASE("calculate: power")
 {
-    REQUIRE(calculate("2^3").toNumber() == 8);
-    REQUIRE(calculate("4^0.5").toNumber() == 2);
+    Table table;
+    REQUIRE(calculate("2^3", table).toNumber() == 8);
+    REQUIRE(calculate("4^0.5", table).toNumber() == 2);
 }
 
 TEST_CASE("calculate: left associativity")
 {
-    REQUIRE(calculate("10-4-3").toNumber() == 3);
-    REQUIRE(calculate("8/2/2").toNumber() == 2);
-    REQUIRE(calculate("2^3^2").toNumber() == 64);
+    Table table;
+    REQUIRE(calculate("10-4-3", table).toNumber() == 3);
+    REQUIRE(calculate("8/2/2", table).toNumber() == 2);
+    REQUIRE(calculate("2^3^2", table).toNumber() == 64);
 }
 TEST_CASE("calculate: unary operators")
 {
-    REQUIRE(calculate("-5").toNumber() == -5);
-    REQUIRE(calculate("+5").toNumber() == 5);
-    REQUIRE(calculate("2*-3").toNumber() == -6);
-    REQUIRE(calculate("-2^2").toNumber() == 4);
-    REQUIRE(calculate("--5").toNumber() == 5);
-    REQUIRE(calculate("-+-+5").toNumber() == 5);
+    Table table;
+    REQUIRE(calculate("-5", table).toNumber() == -5);
+    REQUIRE(calculate("+5", table).toNumber() == 5);
+    REQUIRE(calculate("2*-3", table).toNumber() == -6);
+    REQUIRE(calculate("-2^2", table).toNumber() == 4);
+    REQUIRE(calculate("--5", table).toNumber() == 5);
+    REQUIRE(calculate("-+-+5", table).toNumber() == 5);
 }
 
 TEST_CASE("calculate: malformed input throws")
 {
-    REQUIRE_THROWS_AS(calculate("1+"), std::invalid_argument);
-    REQUIRE_THROWS_AS(calculate("(1+2"), std::invalid_argument);
-    REQUIRE_THROWS_AS(calculate("1 2"), std::invalid_argument);
+    Table table;
+    REQUIRE_THROWS_AS(calculate("1+", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("(1+2", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("1 2", table), std::invalid_argument);
 }
 
 TEST_CASE("calculate: division by zero throws")
 {
-    REQUIRE_THROWS_AS(calculate("1/0"), std::runtime_error);
+    Table table;
+    REQUIRE_THROWS_AS(calculate("1/0", table), std::runtime_error);
 }
 
 TEST_CASE("calculate: invalid power throws")
 {
-    REQUIRE_THROWS_AS(calculate("(-8)^0.5"), std::runtime_error);
+    Table table;
+    REQUIRE_THROWS_AS(calculate("(-8)^0.5", table), std::runtime_error);
 }
 
 TEST_CASE("calculate: comparison operators")
 {
-    REQUIRE(calculate("1<2").toBool() == true);
-    REQUIRE(calculate("2<1").toBool() == false);
-    REQUIRE(calculate("2>1").toBool() == true);
-    REQUIRE(calculate("2=2").toBool() == true);
-    REQUIRE(calculate("2!=2").toBool() == false);
-    REQUIRE(calculate("1+1=2").toBool() == true);
+    Table table;
+    REQUIRE(calculate("1<2", table).toBool() == true);
+    REQUIRE(calculate("2<1", table).toBool() == false);
+    REQUIRE(calculate("2>1", table).toBool() == true);
+    REQUIRE(calculate("2=2", table).toBool() == true);
+    REQUIRE(calculate("2!=2", table).toBool() == false);
+    REQUIRE(calculate("1+1=2", table).toBool() == true);
 }
 
 TEST_CASE("calculate: literals of every type")
 {
-    REQUIRE(calculate("\"hello\"").toString() == "hello");
-    REQUIRE(calculate("TRUE").toBool() == true);
-    REQUIRE(calculate("false").toBool() == false);
-    REQUIRE(calculate("2022-10-01").toDate().days == 19266);
+    Table table;
+    REQUIRE(calculate("\"hello\"", table).toString() == "hello");
+    REQUIRE(calculate("TRUE", table).toBool() == true);
+    REQUIRE(calculate("false", table).toBool() == false);
+    REQUIRE(calculate("2022-10-01", table).toDate().days == 19266);
 }
 
 TEST_CASE("calculate: comparing different types")
 {
-    REQUIRE(calculate("\"a\" = \"A\"").toBool() == true);
-    REQUIRE(calculate("5 < \"a\"").toBool() == true);
-    REQUIRE(calculate("\"a\" < TRUE").toBool() == true);
+    Table table;
+    REQUIRE(calculate("\"a\" = \"A\"", table).toBool() == true);
+    REQUIRE(calculate("5 < \"a\"", table).toBool() == true);
+    REQUIRE(calculate("\"a\" < TRUE", table).toBool() == true);
 }
 
 TEST_CASE("calculate: arithmetic converts types")
 {
-    REQUIRE(calculate("TRUE + 1").toNumber() == 2);
-    REQUIRE(calculate("\"5\" + 1").toNumber() == 6);
-    REQUIRE(calculate("\"abc\" + 1").toNumber() == 1);
-    REQUIRE(calculate("\"123abc\" * 3").toNumber() == 369);
+    Table table;
+    REQUIRE(calculate("TRUE + 1", table).toNumber() == 2);
+    REQUIRE(calculate("\"5\" + 1", table).toNumber() == 6);
+    REQUIRE(calculate("\"abc\" + 1", table).toNumber() == 1);
+    REQUIRE(calculate("\"123abc\" * 3", table).toNumber() == 369);
+}
+
+TEST_CASE("calculate: IF function")
+{
+    Table table;
+    REQUIRE(calculate("IF(TRUE; 1; 2)", table).toNumber() == 1);
+    REQUIRE(calculate("IF(FALSE; 1; 2)", table).toNumber() == 2);
+    REQUIRE(calculate("IF(1; 1/1; 1/0)", table).toNumber() == 1);
+    REQUIRE(calculate("IF(0; 1/0; 5)", table).toNumber() == 5);
+}
+
+TEST_CASE("calculate: AND and OR functions")
+{
+    Table table;
+    REQUIRE(calculate("AND(TRUE; TRUE)", table).toBool() == true);
+    REQUIRE(calculate("AND(TRUE; FALSE)", table).toBool() == false);
+    REQUIRE(calculate("OR(FALSE; TRUE)", table).toBool() == true);
+    REQUIRE(calculate("AND(TRUE; 1; \"x\")", table).toBool() == true);
+    REQUIRE(calculate("AND(TRUE)", table).toBool() == true);
+    REQUIRE(calculate("OR(0)", table).toBool() == false);
+    REQUIRE_THROWS_AS(calculate("AND(FALSE; 1/0)", table), std::runtime_error);
+}
+
+TEST_CASE("calculate: NOT function")
+{
+    Table table;
+    REQUIRE(calculate("NOT(0)", table).toBool() == true);
+    REQUIRE(calculate("NOT(TRUE)", table).toBool() == false);
+}
+
+TEST_CASE("calculate: CONCATENATE function")
+{
+    Table table;
+    REQUIRE(calculate("CONCATENATE(\"a\"; \"b\")", table).toString() == "ab");
+    REQUIRE(calculate("CONCATENATE(\"a\"; 1)", table).toString() == "a1");
+}
+
+TEST_CASE("calculate: function errors")
+{
+    Table table;
+    REQUIRE_THROWS_AS(calculate("IF(1; 2)", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("NOT()", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("FOO(1)", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("IF(1; 2; 3", table), std::exception);
+}
+
+TEST_CASE("calculate: function edge cases and nesting")
+{
+    Table table;
+
+    // Вложени функции и изрази вътре в аргументи
+    REQUIRE(calculate("IF(1 < 2; CONCATENATE(\"ok:\"; 1 + 2); 1/0)", table).toString() == "ok:3");
+    REQUIRE(calculate("IF(NOT(0); AND(TRUE; 1); OR(FALSE; 0))", table).toBool() == true);
+    REQUIRE(calculate("NOT(AND(TRUE; FALSE))", table).toBool() == true);
+
+    // Гранични случаи за AND / OR (1 аргумент и пълно оценяване при OR)
+    REQUIRE(calculate("AND(0)", table).toBool() == false);
+    REQUIRE(calculate("OR(TRUE)", table).toBool() == true);
+    REQUIRE_THROWS_AS(calculate("OR(TRUE; 1/0)", table), std::runtime_error);
+
+    // CONCATENATE с булеви стойности и празен низ
+    REQUIRE(calculate("CONCATENATE(\"\"; TRUE)", table).toString().size() > 0);
+    REQUIRE(calculate("CONCATENATE(\"a\"; \"\")", table).toString() == "a");
+
+    // Грешен брой аргументи за останалите функции
+    REQUIRE_THROWS_AS(calculate("AND()", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("OR()", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("NOT(1; 0)", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("CONCATENATE(\"a\")", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("CONCATENATE(\"a\"; \"b\"; \"c\")", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("IF(1; 2; 3; 4)", table), std::invalid_argument);
+
+    // Синтаксисни грешки при скоби и разделители
+    REQUIRE_THROWS_AS(calculate("IF(1, 2, 3)", table), std::exception);
+    REQUIRE_THROWS_AS(calculate("IF(1; ; 3)", table), std::exception);
+    REQUIRE_THROWS_AS(calculate("FOO()", table), std::invalid_argument);
 }
