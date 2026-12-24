@@ -2,6 +2,7 @@
 #include <vector>
 #include "tokenizer.h"
 #include "node.h"
+#include "date.h"
 
 class Parser
 {
@@ -9,7 +10,9 @@ private:
     const std::vector<Token> tokens;
     std::size_t pos = 0;
 
+    Value tokenToValue(const Token& token) const;
     // Token peek() const;
+    std::unique_ptr<Node> parseComparison(); // < > = !=
     std::unique_ptr<Node> parseExpression(); // + -
     std::unique_ptr<Node> parseTerm(); // * /
     std::unique_ptr<Node> parsePower(); // ^

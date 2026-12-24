@@ -95,6 +95,12 @@ long long daysFromCivil(const int y, const int m, const int d)
     return days + (d - 1);
 }
 
+long long daysFromStr(const std::string &s) {
+
+    return daysFromCivil(std::stoi(s.substr(0, 4)), std::stoi(s.substr(5, 2)), std::stoi(s.substr(8, 2)));
+    ;
+}
+
 void civilFromDays(long long days, int &y, int &m, int &d)
 {
     y = 1970;

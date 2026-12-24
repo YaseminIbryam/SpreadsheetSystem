@@ -17,6 +17,7 @@ target_sources(
         "test-date.cpp"
         "test-parser.cpp"
         "test-value.cpp"
+        "test-address.cpp"
 )
 
 # Automatically register all tests

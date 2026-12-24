@@ -40,5 +40,4 @@ public :
     bool toBool() const;
     Date toDate() const;
     int compare(const Value &other) const; // <0, 0, >0
-
 };

@@ -117,5 +117,5 @@ TEST_CASE("Value::compare: strings ignore case")
 {
     REQUIRE(Value::text("a").compare(Value::text("A")) == 0);
     REQUIRE(Value::text("a").compare(Value::text("B")) < 0);
-    REQUIRE(Value::text("ZZZZZZ").compare(Value::text("zzzzzzzzzzz")) > 0);
+    REQUIRE(Value::text("ZZZZZZ").compare(Value::text("zzzzzzzzzzz")) < 0);
 }

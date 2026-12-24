@@ -2,27 +2,7 @@
 #include <stdexcept>
 #include "chars.h"
 #include "date.h"
-
-bool isAddress(const std::string &str)
-{
-    std::size_t letters = 0;
-    while (isLetter(str[letters]))
-    {
-        ++letters;
-    }
-    std::size_t digits = letters;
-    while (isDigit(str[digits]))
-    {
-        ++digits;
-    }
-    if (digits < str.size())
-    {
-        return false;
-    }
-    digits -= letters;
-    return digits && letters;
-}
-
+#include "address.h"
 std::vector<Token> tokenize(const std::string &input)
 {
     std::vector<Token> tokens;

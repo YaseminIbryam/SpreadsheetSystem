@@ -19,7 +19,7 @@ Value UnaryNode::evaluate(const Table &table) const
     case '-':
         return Value::number(-r);
     default:
-        throw std::invalid_argument(std::string("Unsupported operator: ") + op);
+        throw std::logic_error(std::string("Unexpected operator: ") + op);
     }
 }
 BinaryNode::BinaryNode(char op, std::unique_ptr<Node> left,std::unique_ptr<Node> right) : op(op), left(std::move(left)), right(std::move(right)) {}
@@ -47,8 +47,38 @@ Value BinaryNode::evaluate(const Table &table) const
         double result = std::pow(l, r);
         if (!std::isfinite(result))
             throw std::runtime_error("This power operation is undefined or out of range.");
+        return Value::number(result);
     }
     default:
-        throw std::invalid_argument(std::string("Unsupported operator: ") + op);
+        throw std::logic_error(std::string("Unexpected operator: ") + op);
     }
 }
+
+ComparisonNode::ComparisonNode(const std::string& op, std::unique_ptr<Node> left, std::unique_ptr<Node> right) : op(op), left(std::move(left)), right(std::move(right)) {}
+
+Value ComparisonNode::evaluate(const Table &table) const {
+    Value l = left->evaluate(table);
+    Value r = right->evaluate(table);
+    int result = l.compare(r);
+    if(op == "<") {
+        return Value::boolean(result < 0);
+    }
+    else if(op == ">") {
+        return Value::boolean(result > 0);
+    }
+    else if(op == "=") {
+        return Value::boolean(result == 0);
+    }
+    else if(op == "!=") {
+        return Value::boolean(result != 0);
+    }
+    else {
+        throw std::logic_error(std::string("Unexpected operator: ") + op);
+    }
+}
+
+// ReferenceNode::ReferenceNode(const CellAddress& address) : address(address) {}
+
+// // Value ReferenceNode::evaluate(const Table &table) {
+    
+// // }

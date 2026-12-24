@@ -2,6 +2,7 @@
 #include <memory>
 #include "value.h"
 #include "table.h"
+#include "address.h"
 
 class Node
 {
@@ -42,3 +43,31 @@ public:
     BinaryNode(char op, std::unique_ptr<Node> left,std::unique_ptr<Node> right);
     Value evaluate(const Table &table) const final;
 };
+
+class ComparisonNode : public Node
+{
+private:
+    std::string op;
+    std::unique_ptr<Node> left;
+    std::unique_ptr<Node> right;
+public:
+    ComparisonNode(const std::string& op, std::unique_ptr<Node> left, std::unique_ptr<Node> right);
+
+    Value evaluate(const Table &table) const final;
+};
+
+class FunctionNode :public Node
+{
+private:
+
+public:
+};
+
+// class ReferenceNode : public Node 
+// {
+// private:
+//     CellAddress address;
+// public:
+//     ReferenceNode(const CellAddress&);
+//     Value evaluate(const Table &table) const final;
+// }

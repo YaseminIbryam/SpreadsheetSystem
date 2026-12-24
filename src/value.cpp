@@ -200,9 +200,14 @@ Date Value::toDate() const {
     }
     case ValueType::Text:
     {
-        const std::string& s = std::get<std::string>(data);
-        if (isValidDate(s)) {
-            date.days = daysFromCivil(std::stoi(s.substr(0, 4)), std::stoi(s.substr(5, 2)), std::stoi(s.substr(8, 2)));
+        const std::string &s = std::get<std::string>(data);
+        if (isValidDate(s))
+        {
+            date.days = daysFromStr(s);
+        }
+        else
+        {
+            date.days = 0;
         }
         return date;
     }
@@ -211,7 +216,7 @@ Date Value::toDate() const {
     }
     throw std::logic_error("unreachable");
 }
-// ново
+
 int Value::rank(const ValueType& t) const {
     switch (t)
     {

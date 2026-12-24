@@ -1,14 +1,29 @@
 #include "parser.h"
 #include <stdexcept>
-// Граматики
-// expression := term  (('+' | '-') term)*
-// term       := power (('*' | '/') power)*
-// power      := unary ('^' unary)*
-// unary      := '-' unary | primary
-// primary    := NUMBER | '(' expression ')'
-// Token Parser::peek() const {
-//     return tokens[pos + 1];
-// }
+
+    // Граматики
+    // comparison := expression (('=' | '!=' | '<' | '>') expression)*
+    // expression := term  (('+' | '-') term)*
+    // term       := power (('*' | '/') power)*
+    // power      := unary ('^' unary)*
+    // unary      := '-' unary | primary
+    // primary    := NUMBER | STRING | BOOL | DATE | ADDRESS | FUNCTION '(' ... ')' | '('comparison ')'
+
+std::unique_ptr<Node> Parser::parseComparison()
+{
+    std::unique_ptr<Node> left = parseExpression();
+    while (pos < tokens.size() &&
+           tokens[pos].type == TokenType::Operator &&
+           (tokens[pos].text == "<" || tokens[pos].text == ">" ||
+            tokens[pos].text == "=" || tokens[pos].text == "!="))
+    {
+        std::string op = tokens[pos].text;
+        ++pos;
+        std::unique_ptr<Node> right = parseExpression();
+        left = std::make_unique<ComparisonNode>(op, std::move(left), std::move(right)); // указател към новия възел
+    }
+    return left;
+}
 std::unique_ptr<Node> Parser::parseExpression(){
     std::unique_ptr<Node> left = parseTerm();
     while (pos < tokens.size() &&
@@ -63,20 +78,31 @@ std::unique_ptr<Node> Parser::parseUnary() {
     return parsePrimary();
 }
 
+// За литерали
+Value Parser::tokenToValue(const Token &token) const
+{
+    switch (token.type)
+    {
+    case TokenType::Number:
+        return Value::number(std::stod(token.text));
+    case TokenType::Bool:
+        return Value::boolean(token.text == "TRUE");
+    case TokenType::Date:
+        return Value::date(daysFromStr(token.text)); 
+    case TokenType::String:
+        return Value::text(token.text);
+    default:
+        throw std::invalid_argument("Literal expected! Got: " + token.text);
+    }
+}
 std::unique_ptr<Node> Parser::parsePrimary() {
     if (pos < tokens.size()) {
         switch (tokens[pos].type) 
         {
-            case TokenType::Number:
-            {
-                double value = std::stod(tokens[pos].text);
-                ++pos;
-                return std::make_unique<LiteralNode>(Value::number(value));
-            }
             case TokenType::LeftParen:
             {
                 ++pos;
-                std::unique_ptr<Node> e = parseExpression();
+                std::unique_ptr<Node> e = parseComparison();
                 if (pos < tokens.size() && tokens[pos].type == TokenType::RightParen)
                 {
                     ++pos;
@@ -85,6 +111,14 @@ std::unique_ptr<Node> Parser::parsePrimary() {
                 else {
                     throw std::invalid_argument(") expected");
                 }
+            }
+            case TokenType::Number:
+            case TokenType::String:
+            case TokenType::Bool:
+            case TokenType::Date:
+            {
+                ++pos; //минава на следващия
+                return std::make_unique<LiteralNode>(tokenToValue(tokens[pos - 1]));
             }
             default:
                 throw std::invalid_argument("Unexpected token type! Token: " + tokens[pos].text + " at position " + std::to_string(pos));
@@ -96,10 +130,10 @@ std::unique_ptr<Node> Parser::parsePrimary() {
 Parser::Parser(const std::vector<Token>& tokens) : tokens(tokens) {}
 
 std::unique_ptr<Node> Parser::parse() {
-    std::unique_ptr<Node> root = parseExpression();
+    std::unique_ptr<Node> root = parseComparison();
     if (pos != tokens.size())
     {
-        throw std::invalid_argument("Parsing couldn't finish!");
+        throw std::invalid_argument("Unexpected token '" + tokens[pos].text + "' at position " + std::to_string(pos));
     }
     return root;
 }
