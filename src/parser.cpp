@@ -1,6 +1,31 @@
 #include "parser.h"
 #include <stdexcept>
 
+std::unique_ptr<Node> buildTree(const std::string &expression)
+{
+    std::vector<Token> tokens = tokenize(expression);
+    Parser parser(tokens);
+    std::unique_ptr<Node> root = parser.parse();
+    return root;
+}
+
+// За литерали
+Value tokenToValue(const Token &token) 
+{
+    switch (token.type)
+    {
+    case TokenType::Number:
+        return Value::number(std::stod(token.text));
+    case TokenType::Bool:
+        return Value::boolean(token.text == "TRUE");
+    case TokenType::Date:
+        return Value::date(daysFromStr(token.text));
+    case TokenType::String:
+        return Value::text(token.text);
+    default:
+        throw std::invalid_argument("Literal expected! Got: " + token.text);
+    }
+}
     // Граматики
     // comparison := expression (('=' | '!=' | '<' | '>') expression)*
     // expression := term  (('+' | '-') term)*
@@ -78,23 +103,7 @@ std::unique_ptr<Node> Parser::parseUnary() {
     return parsePrimary();
 }
 
-// За литерали
-Value Parser::tokenToValue(const Token &token) const
-{
-    switch (token.type)
-    {
-    case TokenType::Number:
-        return Value::number(std::stod(token.text));
-    case TokenType::Bool:
-        return Value::boolean(token.text == "TRUE");
-    case TokenType::Date:
-        return Value::date(daysFromStr(token.text)); 
-    case TokenType::String:
-        return Value::text(token.text);
-    default:
-        throw std::invalid_argument("Literal expected! Got: " + token.text);
-    }
-}
+
 std::unique_ptr<Node> Parser::parsePrimary() {
     if (pos < tokens.size()) {
         switch (tokens[pos].type) 
@@ -128,25 +137,42 @@ std::unique_ptr<Node> Parser::parsePrimary() {
                 ++pos; // прескача '('
                 if (name == "SUM" || name == "COUNT")
                 {
-                    
-                    if (pos >= tokens.size() || tokens[pos].type != TokenType::Address) {
-                        throw std::invalid_argument(""); //todo
+
+                    if (pos >= tokens.size()) {
+                        throw std::invalid_argument("Unexpected end of input");
+                    } 
+                    if (tokens[pos].type != TokenType::Address)
+                    {
+                        throw std::invalid_argument("Address expected! Got: " + tokens[pos].text);
                     }
                     CellAddress begin = toCellAddress(tokens[pos].text);
                     ++pos;
-                    if (pos >= tokens.size() || tokens[pos].type != TokenType::Semicolon)
+                    if (pos >= tokens.size())
                     {
-                        throw std::invalid_argument(""); // todo
+                        throw std::invalid_argument("Unexpected end of input");
+                    }
+                    if (tokens[pos].type != TokenType::Semicolon)
+                    {
+                        throw std::invalid_argument("';' expected! Got: " + tokens[pos].text);
                     }
                     ++pos;
-                    if (pos >= tokens.size() || tokens[pos].type != TokenType::Address)
+                    if (pos >= tokens.size())
                     {
-                        throw std::invalid_argument(""); // todo
+                        throw std::invalid_argument("Unexpected end of input");
+                    }
+                    if (tokens[pos].type != TokenType::Address)
+                    {
+                        throw std::invalid_argument("Address expected! Got: " + tokens[pos].text);
                     }
                     CellAddress end = toCellAddress(tokens[pos].text);
                     ++pos;
-                    if (pos >= tokens.size() || tokens[pos].type != TokenType::RightParen) {
-                        throw std::invalid_argument(""); //todo
+                    if (pos >= tokens.size())
+                    {
+                        throw std::invalid_argument("Unexpected end of input");
+                    }
+                    if (tokens[pos].type != TokenType::RightParen)
+                    {
+                        throw std::invalid_argument("')' expected! Got: " + tokens[pos].text);
                     }
                     ++pos;
                     return std::make_unique<RangeNode>(name, begin, end);
@@ -161,9 +187,13 @@ std::unique_ptr<Node> Parser::parsePrimary() {
                         args.push_back(parseComparison());
                     }
                 }
-                if (pos >= tokens.size() || tokens[pos].type != TokenType::RightParen)
+                if(pos >= tokens.size())
                 {
-                    throw std::invalid_argument(") expected");
+                    throw std::invalid_argument("Unexpected end of input");
+                }
+                if (tokens[pos].type != TokenType::RightParen)
+                {
+                    throw std::invalid_argument("')' expected! Got: " + tokens[pos].text);
                 }
                 ++pos; // прескача ')'
                 

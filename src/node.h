@@ -87,3 +87,4 @@ public:
     RangeNode(const std::string& name, const CellAddress &begin, const CellAddress &end);
     Value evaluate(const Table &table) const final;
 };
+

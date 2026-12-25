@@ -10,7 +10,6 @@ private:
     const std::vector<Token> tokens;
     std::size_t pos = 0;
 
-    Value tokenToValue(const Token& token) const;
     // Token peek() const;
     std::unique_ptr<Node> parseComparison(); // < > = !=
     std::unique_ptr<Node> parseExpression(); // + -
@@ -23,3 +22,5 @@ public:
     Parser(const std::vector<Token>& tokens);
     std::unique_ptr<Node> parse();
 };
+std::unique_ptr<Node> buildTree(const std::string &expression);
+Value tokenToValue(const Token &token);
