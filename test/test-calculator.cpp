@@ -213,3 +213,35 @@ TEST_CASE("calculate: invalid addresses are errors")
     REQUIRE_THROWS_AS(calculate("A0+1", table), std::invalid_argument);
     REQUIRE_THROWS_AS(calculate("AAAAAAAAAAAAAA1+1", table), std::invalid_argument);
 }
+
+TEST_CASE("calculate: SUM and COUNT over cell ranges")
+{
+    Table table;
+    table.setValue(toCellAddress("A1"), Value::number(1));
+    table.setValue(toCellAddress("A2"), Value::number(2));
+    table.setValue(toCellAddress("B1"), Value::number(3));
+    table.setValue(toCellAddress("C3"), Value::number(9));
+
+    REQUIRE(calculate("SUM(A1; B2)", table).toNumber() == 6);
+    REQUIRE(calculate("SUM(B2; A1)", table).toNumber() == 6);
+    REQUIRE(calculate("SUM(A2; B1)", table).toNumber() == 6);
+    REQUIRE(calculate("COUNT(A1; B2)", table).toNumber() == 3);
+    REQUIRE(calculate("SUM(A1; A1)", table).toNumber() == 1);
+    REQUIRE(calculate("SUM(D1; E2)", table).toNumber() == 0);
+    REQUIRE(calculate("COUNT(D1; E2)", table).toNumber() == 0);
+    REQUIRE(calculate("SUM(A1; ZZZZZZZZZZZ9999999999)", table).toNumber() == 15);
+}
+
+TEST_CASE("calculate: SUM argument errors")
+{
+    Table table;
+    table.setValue(toCellAddress("A1"), Value::number(1));
+    table.setValue(toCellAddress("A2"), Value::number(2));
+    table.setValue(toCellAddress("B1"), Value::number(3));
+    table.setValue(toCellAddress("C3"), Value::number(9));
+
+    REQUIRE_THROWS_AS(calculate("SUM(1; 2)", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("SUM(A1)", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("SUM(A1; B2; C3)", table), std::invalid_argument);
+    REQUIRE_THROWS_AS(calculate("SUM(A1; 5)", table), std::invalid_argument);
+}

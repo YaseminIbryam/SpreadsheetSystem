@@ -72,6 +72,18 @@ class ReferenceNode : public Node
 private:
     CellAddress address;
 public:
-    ReferenceNode(const CellAddress&);
+    ReferenceNode(const CellAddress& address);
+    Value evaluate(const Table &table) const final;
+};
+
+class RangeNode : public Node 
+{
+private:
+    std::string name;
+    CellAddress begin;
+    CellAddress end;
+
+public:
+    RangeNode(const std::string& name, const CellAddress &begin, const CellAddress &end);
     Value evaluate(const Table &table) const final;
 };

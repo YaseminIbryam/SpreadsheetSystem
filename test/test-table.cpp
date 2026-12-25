@@ -115,3 +115,20 @@ TEST_CASE("table: get works on a const table")
     const Table &view = table;
     REQUIRE(view.get(at("A1")).toNumber() == 5);
 }
+
+TEST_CASE("Table::addressesIn: ranges, ordering, and bounds")
+{
+    Table table;
+    table.setValue(toCellAddress("A1"), Value::number(1));
+    table.setValue(toCellAddress("A2"), Value::number(2));
+    table.setValue(toCellAddress("B1"), Value::number(3));
+    table.setValue(toCellAddress("C3"), Value::number(9));
+
+    std::vector<CellAddress> ab = {toCellAddress("A1"), toCellAddress("B1"), toCellAddress("A2")};
+    REQUIRE(table.addressesIn(toCellAddress("A1"), toCellAddress("B2")) == ab);
+    REQUIRE(table.addressesIn(toCellAddress("B2"), toCellAddress("A1")) == ab);
+    REQUIRE(table.addressesIn(toCellAddress("A2"), toCellAddress("B1")) == ab);
+    REQUIRE(table.addressesIn(toCellAddress("A1"), toCellAddress("A1")) == std::vector<CellAddress>{toCellAddress("A1")});
+    REQUIRE(table.addressesIn(toCellAddress("D1"), toCellAddress("E2")).empty());
+    REQUIRE(table.addressesIn(toCellAddress("A1"), toCellAddress("ZZZZZZZZZZZ9999999999")).size() == 4);
+}

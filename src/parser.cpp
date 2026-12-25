@@ -126,6 +126,31 @@ std::unique_ptr<Node> Parser::parsePrimary() {
                     throw std::invalid_argument("( expected");
                 }
                 ++pos; // прескача '('
+                if (name == "SUM" || name == "COUNT")
+                {
+                    
+                    if (pos >= tokens.size() || tokens[pos].type != TokenType::Address) {
+                        throw std::invalid_argument(""); //todo
+                    }
+                    CellAddress begin = toCellAddress(tokens[pos].text);
+                    ++pos;
+                    if (pos >= tokens.size() || tokens[pos].type != TokenType::Semicolon)
+                    {
+                        throw std::invalid_argument(""); // todo
+                    }
+                    ++pos;
+                    if (pos >= tokens.size() || tokens[pos].type != TokenType::Address)
+                    {
+                        throw std::invalid_argument(""); // todo
+                    }
+                    CellAddress end = toCellAddress(tokens[pos].text);
+                    ++pos;
+                    if (pos >= tokens.size() || tokens[pos].type != TokenType::RightParen) {
+                        throw std::invalid_argument(""); //todo
+                    }
+                    ++pos;
+                    return std::make_unique<RangeNode>(name, begin, end);
+                }
                 std::vector<std::unique_ptr<Node>> args;
                 if (pos < tokens.size() && tokens[pos].type != TokenType::RightParen)
                 {
@@ -141,6 +166,7 @@ std::unique_ptr<Node> Parser::parsePrimary() {
                     throw std::invalid_argument(") expected");
                 }
                 ++pos; // прескача ')'
+                
                 return std::make_unique<FunctionNode>(name, std::move(args));
                 }
             case TokenType::Number:

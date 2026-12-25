@@ -30,7 +30,10 @@ bool CellAddress::operator<(const CellAddress &other) const
     }
 }
 
-
+bool CellAddress::operator==(const CellAddress &other) const 
+{
+    return row == other.row && col == other.col;
+}
 
 bool isAddress(const std::string &s)
 {

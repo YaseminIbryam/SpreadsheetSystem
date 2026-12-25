@@ -145,3 +145,22 @@ ReferenceNode::ReferenceNode(const CellAddress& address) : address(address) {}
 Value ReferenceNode::evaluate(const Table &table) const{
     return table.get(address);
 }
+
+
+RangeNode::RangeNode(const std::string &name, const CellAddress &begin, const CellAddress &end) : name(name), begin(begin), end(end) {}
+Value RangeNode::evaluate(const Table &table) const {
+    std::vector<CellAddress> addresses = table.addressesIn(begin, end);
+    if(name == "SUM") {
+        double sum = 0;
+        for(const CellAddress& a: addresses) {
+            sum += table.get(a).toNumber();
+        }
+        return Value::number(sum);
+    }
+    else if (name == "COUNT") {
+        return Value::number(static_cast<double>(addresses.size()));
+    }
+    else {
+        throw std::logic_error(""); //to do
+    }
+}
