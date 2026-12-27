@@ -5,6 +5,7 @@
 #include "parser.h"
 #include "value.h"
 #include <stdexcept>
+#include "chars.h"
 namespace
 {
 
@@ -59,11 +60,6 @@ namespace
     };
 } 
 
-bool isBlank(char c)
-{
-    return std::isspace(static_cast<unsigned char>(c)) != 0;
-}
-
 
 Value Table::get(const CellAddress &address) const {
     auto it = cells.find(address);
@@ -97,35 +93,16 @@ std::vector<CellAddress> Table::addressesIn(const CellAddress &begin, const Cell
 
 void Table::set(const CellAddress &address, const std::string &expression)
 {
-    if (expression.empty())
+    std::string_view trimmed = trimView(expression);
+    if (trimmed.empty())
     {
         cells.erase(address);
         return;
     }
-
-    std::size_t pos = 0;
-    const std::size_t size = expression.size();
-    while (pos < size && isBlank(expression[pos]))
-    {
-        ++pos;
-    }
-
-    if (pos == size)
-    {
-        cells.erase(address);
-        return;
-    }
-
-    std::size_t rPos = size - 1;
-    while (rPos > pos && isBlank(expression[rPos]))
-    {
-        --rPos;
-    }
-
-    std::string newExpr = expression.substr(pos, rPos - pos + 1);
-
+    
+    std::string newExpr(trimmed);
     std::unique_ptr<Node> root;
-    if (newExpr[0] == '=')
+    if (trimmed.front() == '=')
     {
         root = buildTree(newExpr.substr(1));
     }
@@ -145,4 +122,12 @@ std::string Table::textOf(const CellAddress &address) const {
         return "";
     }
     return it->second.text;
+}
+
+std::vector<CellAddress> Table::addresses() const {
+    std::vector<CellAddress> addresses = {};
+    for(auto it = cells.begin(); it != cells.end(); ++it) {
+        addresses.push_back(it->first);
+    }
+    return addresses;
 }

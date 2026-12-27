@@ -14,6 +14,7 @@ target_sources(
         "parser.h"
         "node.cpp"
         "node.h"
+        "chars.cpp"
         "chars.h"
         "date.cpp"
         "date.h"
@@ -23,7 +24,8 @@ target_sources(
         "table.h"
         "address.cpp"
         "address.h"
-
+        "commands.cpp"
+        "commands.h"
 )
 
 target_link_libraries(

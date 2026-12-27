@@ -19,6 +19,7 @@ target_sources(
         "test-value.cpp"
         "test-address.cpp"
         "test-table.cpp"
+        "test-commands.cpp"
 )
 
 # Automatically register all tests

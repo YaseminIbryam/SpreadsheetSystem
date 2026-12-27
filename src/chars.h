@@ -1,39 +1,19 @@
 #pragma once
-inline bool isDigit(const char ch)
-{
-    return '0' <= ch && ch <= '9';
-}
+#include <string>
+#include <string_view>
+#include <vector>
+bool isDigit(const char ch);
 
-inline bool isLetter(const char ch)
-{
-    return 'A' <= ch && ch <= 'Z' || 'a' <= ch && ch <= 'z';
-}
+bool isLetter(const char ch);
 
-inline char upper(const char ch)
-{
-    if ('a' <= ch && ch <= 'z')
-    {
-        return ch - 32;
-    }
-    return ch;
-}
-inline bool isOperator(const char ch)
-{
-    return ch == '<' ||
-           ch == '>' ||
-           ch == '=' ||
-           ch == '+' ||
-           ch == '-' ||
-           ch == '/' ||
-           ch == '*' ||
-           ch == '^';
-}
+char upper(const char ch);
+bool isOperator(const char ch);
 
-inline std::string upperStr(std::string s)
-{
-    for (char &ch : s)
-    {
-        ch = upper(ch);
-    }
-    return s;
-}
+std::string upperStr(std::string s);
+
+bool isBlank(char c);
+
+std::string_view trimView(std::string_view sv) noexcept;
+
+void rtrim(std::string &line);
+std::string join(const std::vector<std::string> &parts, const std::string &separator);
