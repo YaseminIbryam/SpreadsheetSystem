@@ -3,45 +3,59 @@
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
+#include <algorithm>
 
-std::string extractPathName(std::string_view path) {
-    if (path.front() == '"') {
-        if (path.size() >= 2 && path.back() == '"')
+namespace 
+{
+    std::string extractPathName(std::string_view path)
+    {
+        if (path.front() == '"')
         {
-            path.remove_prefix(1);
-            path.remove_suffix(1);
+            if (path.size() >= 2 && path.back() == '"')
+            {
+                path.remove_prefix(1);
+                path.remove_suffix(1);
+            }
+            else
+            {
+                throw std::invalid_argument("Expected closing quote '\"'");
+            }
         }
-        else {
-            throw std::invalid_argument("Expected closing backet '\"'");
-        }
+        return std::string(path);
     }
-    return std::string(path);
 }
 
-void cmdSave(const Table &table, std::string_view &path)
+
+void cmdSave(const Table &table, std::string_view path)
 {
     path = trimView(path);
     if (path.empty())
         throw std::invalid_argument("Usage: SAVE file");
     std::string pathStr = extractPathName(path);
-    std::ofstream file(pathStr);
-    if (!file) {
-        std::runtime_error("Cannot open " + pathStr);
-    }
     std::vector<CellAddress> addresses = table.addresses();
-    //може би няма нужда да проверявам за размера ако е твърде голямо и отнема твърде много време потребителя да му мисли и да не прави големи таблици, пък ако вече има голяма таблица в системата е логично тя да може да се запази като csv файл
-    // unsigned long long maxRow = addresses.back().row;
-    unsigned long long maxCol = 0;
-    for (const CellAddress& address : addresses) {
+    if (addresses.empty())
+        return;
+    unsigned long long maxRow = 0, maxCol = 0;
+    for (const CellAddress &address : addresses)
+    {
+        maxRow = std::max(address.row, maxRow);
         maxCol = std::max(address.col, maxCol);
     }
+    const unsigned long long maxCells = 1000000; // граница за максимум клетки - може да се смени
+    if (maxRow > maxCells / maxCol)
+    {
+        throw std::invalid_argument("Table is too large to save as CSV");
+    }
+
+    std::ofstream file(pathStr);
+    if (!file) {
+        throw std::runtime_error("Cannot open " + pathStr);
+    }
+   
     std::vector<std::string> fields(maxCol);
     unsigned long long currRow = 1;
-    // std::string result;
     for (const CellAddress &address : addresses) {
         while (currRow < address.row) {
-            // result += join(fields, ";");
-            // result += '\n';
             file << join(fields, ";");
             file << '\n';
             for(std::string& str: fields) {
@@ -51,8 +65,9 @@ void cmdSave(const Table &table, std::string_view &path)
         }
         fields[address.col - 1] = table.textOf(address);
     }
-    // result += join(fields, ";");
-    file << join(fields, ";");
+    file << join(fields, ";") << '\n';
+    if (!file)
+        throw std::runtime_error("Cannot write " + pathStr);
 }
 
 std::vector<std::string> splitCsvLine(const std::string &line)
@@ -83,21 +98,17 @@ std::vector<std::string> splitCsvLine(const std::string &line)
         }
         else if (ch == ';')
         {
-            fields.push_back(std::move(field));
+            fields.push_back(std::string(trimView(field)));
             field.clear();
-            continue;
-        }
-        else if (std::isspace(static_cast<unsigned char>(ch)))
-        {
             continue;
         }
         field += ch;
     }
-    fields.push_back(std::move(field));
+    fields.push_back(std::string(trimView(field)));
     return fields;
 }
 
-void cmdLoad(Table &table, std::string_view &path)
+void cmdLoad(Table &table, std::string_view path)
 {
     path = trimView(path);
     if (path.empty())
@@ -106,19 +117,28 @@ void cmdLoad(Table &table, std::string_view &path)
     std::ifstream file(pathStr);
     if (!file)
     {
-        std::runtime_error("Cannot open " + pathStr);
+        throw std::runtime_error("Cannot open " + pathStr);
     }
     Table loaded;
     std::string line;
     std::vector<std::string> splitLine;
-    unsigned long long currRow = 0;
+    unsigned long long currRow = 1;
     while (std::getline(file, line))
     {
         splitLine = splitCsvLine(line);
         for(unsigned long long i = 0; i < splitLine.size(); ++i) {
-            loaded.set({currRow, i + 1}, splitLine[i]);
+            try
+            {
+                loaded.set({currRow, i + 1}, splitLine[i]);
+            }
+            catch (const std::exception &e)
+            {
+                throw std::invalid_argument("line " + std::to_string(currRow) + ", column " + columnName(i + 1) + ": " + e.what());
+            }
         }
         ++currRow;
     }
+    if (!file.eof())
+        throw std::runtime_error("Cannot read " + pathStr);
     table = std::move(loaded);
 }

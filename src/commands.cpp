@@ -2,31 +2,10 @@
 #include "chars.h"
 #include <stdexcept>
 #include <algorithm>
+#include "csvHandler.h"
 
 namespace 
 {
-    std::string_view nextWord(std::string_view &rest) noexcept
-    {
-        rest = trimView(rest);
-        const std::size_t end = rest.find_first_of(" \t");
-        const std::string_view word = rest.substr(0, end);
-        if (end == std::string_view::npos)
-            rest = {};
-        else
-            rest.remove_prefix(end);
-        rest = trimView(rest);
-        return word;
-    }
-
-    void cmdSet(Table &table, std::string_view &line)
-    {
-        std::string_view addressWord = nextWord(line);
-        line = trimView(line);
-        if (addressWord.empty() || line.empty())
-            throw std::invalid_argument("Usage: SET <ref> <expr>");
-        table.set(toCellAddress(std::string(addressWord)), std::string(line));
-    }
-
     std::string cellText(const Table &table, const CellAddress &address, bool showValues)
     {
         if (showValues)
@@ -42,39 +21,8 @@ namespace
         }
         return table.textOf(address);
     }
-
-    std::string cmdPrint(Table &table, std::string_view &line)
-    {
-        std::string selector = upperStr(std::string(nextWord(line)));
-        std::string last = upperStr(std::string(nextWord(line)));
-        std::string res;
-        if (selector == "VAL")
-        {
-            if (last == "ALL")
-            {
-                return formatTable(table, true);
-            }
-            CellAddress a = toCellAddress(last);
-            return cellText(table, a, true);
-        }
-        else if (selector == "EXPR")
-        {
-            if (last == "ALL")
-            {
-                return formatTable(table, false);
-            }
-            CellAddress a = toCellAddress(last);
-            return cellText(table, a, false);
-        }
-        else
-        {
-            throw std::invalid_argument("Expected 'ALL' or 'VAL'. Got: " + selector);
-        }
-    }
     
-
-    void columnWidths(std::map<unsigned long long, std::size_t> &widths,
-                      const std::map<CellAddress, std::string> &texts)
+    void columnWidths(std::map<unsigned long long, std::size_t> &widths, const std::map<CellAddress, std::string> &texts)
     {
         for (const auto &entry : texts)
         {
@@ -149,11 +97,56 @@ namespace
         }
         return join(lines, "\n");
     }
+    std::string cmdPrint(const Table &table, std::string_view &line)
+    {
+        std::string selector = upperStr(std::string(nextWord(line)));
+        std::string last = upperStr(std::string(nextWord(line)));
+        std::string afterLast = std::string(nextWord(line));
+        if (!afterLast.empty())
+        {
+            throw std::invalid_argument("Usage: PRINT VAL/EXPR <ref>/ALL");
+        }
+        std::string res;
+        if (selector == "VAL")
+        {
+            if (last == "ALL")
+            {
+                return formatTable(table, true);
+            }
+            CellAddress a = toCellAddress(last);
+            return cellText(table, a, true);
+        }
+        else if (selector == "EXPR")
+        {
+            if (last == "ALL")
+            {
+                return formatTable(table, false);
+            }
+            CellAddress a = toCellAddress(last);
+            return cellText(table, a, false);
+        }
+        else
+        {
+            throw std::invalid_argument("Usage: PRINT VAL/EXPR <ref>/ALL");
+        }
+    }
+
+    void cmdSet(Table &table, std::string_view &line)
+    {
+        std::string_view addressWord = nextWord(line);
+        line = trimView(line);
+        if (addressWord.empty() || line.empty())
+            throw std::invalid_argument("Usage: SET <ref> <expr>");
+        table.set(toCellAddress(std::string(addressWord)), std::string(line));
+    }
+
     std::string run(Table &table, const std::string &line)
     {
         std::string_view rest = line;
         std::string command = upperStr(std::string(nextWord(rest)));
-        if (command == "SET")
+        if (command.empty())
+            return "";
+        else if (command == "SET")
         {
             cmdSet(table, rest);
             return "";
@@ -162,19 +155,24 @@ namespace
         {
             return cmdPrint(table, rest);
         }
-        // else if (command == "SAVE") {
-
-        // }
-        // else if (command == "LOAD") {
-
-        // }
+        else if (command == "SAVE")
+        {
+            // запазва съдържанието на таблицата във файла
+            cmdSave(table, rest);
+            return "";
+        }
+        else if (command == "LOAD")
+        {
+            // заменя цялото съдържание на таблицата от файла
+            cmdLoad(table, rest);
+            return "";
+        }
         else
         {
             throw std::invalid_argument(command + " is not a valid command!");
         }
     }
 }
-
 
 
 

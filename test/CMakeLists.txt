@@ -20,6 +20,7 @@ target_sources(
         "test-address.cpp"
         "test-table.cpp"
         "test-commands.cpp"
+        "test-csvHandler.cpp"
 )
 
 # Automatically register all tests

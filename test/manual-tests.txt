@@ -1,0 +1,93 @@
+Spreadsheet
+SET A1 5
+PRINT VAL A1
+5
+PRINT EXPR A1
+5
+set a1 10
+PRINT VAL A1
+10
+SET B1 =A1+2
+PRINT VAL B1
+Error: �PRINT is not a valid command!
+PRINT VAL B1
+12
+SET ksehfkjshfeskhf3843434938 =((1.25^3 * 32.32) /99 + 93)
+Error: Address column too long: Expected <=13, got :15
+fkjshfeskhf3843434938 =((1.25^3 * 32.32) /99 + 93)
+Error: FKJSHFESKHF3843434938 is not a valid command!
+SET fkjshfeskhf3843434938 =((1.25^3 * 32.32) /99 + 93)
+PRINT EXPr fkjshfeskhf3843434938
+=((1.25^3 * 32.32) /99 + 93)
+print val fkjshfeskhf3843434938
+93.6376262626263
+PRINT Expr all
+           | A  | B     | FKJSHFESKHF
+1          | 10 | =A1+2 |
+3843434938 |    |       | =((1.25^3 * 32.32) /99 + 93)
+Set jdfjsfsk45843 3000-10-31
+print expr all
+           | A  | B     | JDFJSFSK   | FKJSHFESKHF
+1          | 10 | =A1+2 |            |
+45843      |    |       | 3000-10-31 |
+3843434938 |    |       |            | =((1.25^3 * 32.32) /99 + 93)
+print val all
+           | A  | B  | JDFJSFSK   | FKJSHFESKHF
+1          | 10 | 12 |            |
+45843      |    |    | 3000-10-31 |
+3843434938 |    |    |            | 93.6376262626263
+set werty2345678 "hellowwww"
+print expr all
+           | A  | B     | WERTY       | JDFJSFSK
+1          | 10 | =A1+2 |             |
+45843      |    |       |             | 3000-10-31
+2345678    |    |       | "hellowwww" |
+3843434938 |    |       |             |
+
+           | FKJSHFESKHF
+1          |
+45843      |
+2345678    |
+3843434938 | =((1.25^3 * 32.32) /99 + 93)
+print val all
+           | A  | B  | WERTY     | JDFJSFSK   | FKJSHFESKHF
+1          | 10 | 12 |           |            |
+45843      |    |    |           | 3000-10-31 |
+2345678    |    |    | hellowwww |            |
+3843434938 |    |    |           |            | 93.6376262626263
+set edfghuj457 ="hi"+232882738732.23928+1678-12-31+FALSE+"+75843"/"-1"*-4.3- "323abdkdjfkd"+TRUE+1970-01-02^2
+print expr all
+           | A  | B     | WERTY
+1          | 10 | =A1+2 |
+457        |    |       |
+45843      |    |       |
+2345678    |    |       | "hellowwww"
+3843434938 |    |       |
+
+           | EDFGHUJ
+1          |
+457        | ="hi"+232882738732.23928+1678-12-31+FALSE+"+75843"/"-1"*-4.3- "323abdkdjfkd"+TRUE+1970-01-02^2
+45843      |
+2345678    |
+3843434938 |
+
+           | JDFJSFSK   | FKJSHFESKHF
+1          |            |
+457        |            |
+45843      | 3000-10-31 |
+2345678    |            |
+3843434938 |            | =((1.25^3 * 32.32) /99 + 93)
+print val all
+           | A  | B  | WERTY     | EDFGHUJ          | JDFJSFSK
+1          | 10 | 12 |           |                  |
+457        |    |    |           | 231164914135.139 |
+45843      |    |    |           |                  | 3000-10-31
+2345678    |    |    | hellowwww |                  |
+3843434938 |    |    |           |                  |
+
+           | FKJSHFESKHF
+1          |
+457        |
+45843      |
+2345678    |
+3843434938 | 93.6376262626263

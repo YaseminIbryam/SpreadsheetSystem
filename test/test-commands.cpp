@@ -1,6 +1,7 @@
 #include <catch2/catch_test_macros.hpp>
 #include "commands.h"
 #include <string>
+#include "tempFile.h"
 
 namespace
 {
@@ -173,4 +174,172 @@ TEST_CASE("Commands::formatTable a column that exactly fits stays in the same su
             "\n"
             "  | E\n"
             "1 | 7");
+}
+
+TEST_CASE("commands: blank lines do nothing")
+{
+    Table table;
+    REQUIRE(execute(table, "") == "");
+    REQUIRE(execute(table, "   ") == "");
+    REQUIRE(execute(table, "\t") == "");
+}
+
+TEST_CASE("commands: case and extra spaces do not matter")
+{
+    Table table;
+    REQUIRE(execute(table, "  set   a1   5  ") == "");
+    REQUIRE(execute(table, "Print val A1") == "5");
+    REQUIRE(execute(table, "PRINT  EXPR   a1") == "5");
+}
+
+TEST_CASE("commands: the expression keeps its inner spaces and quotes")
+{
+    Table table;
+    execute(table, "SET A1 =  1 +   2");
+    REQUIRE(execute(table, "PRINT EXPR A1") == "=  1 +   2");
+    REQUIRE(execute(table, "PRINT VAL A1") == "3");
+    execute(table, "SET B1 \"hello  world\"");
+    REQUIRE(execute(table, "PRINT EXPR B1") == "\"hello  world\"");
+}
+
+TEST_CASE("commands: SET then PRINT")
+{
+    Table table;
+    REQUIRE(execute(table, "SET A1 5") == "");
+    REQUIRE(execute(table, "SET B1 =A1+2") == "");
+    REQUIRE(execute(table, "PRINT VAL B1") == "7");
+    REQUIRE(execute(table, "PRINT EXPR B1") == "=A1+2");
+    execute(table, "SET A1 10");
+    REQUIRE(execute(table, "PRINT VAL B1") == "12");
+}
+
+TEST_CASE("commands: an empty cell prints an empty line")
+{
+    Table table;
+    REQUIRE(execute(table, "PRINT VAL C9") == "");
+    REQUIRE(execute(table, "PRINT EXPR C9") == "");
+}
+
+TEST_CASE("commands: evaluation errors print #ERR and can be fixed")
+{
+    Table table;
+    execute(table, "SET A1 =1/0");
+    execute(table, "SET B1 =A1+1");
+    REQUIRE(execute(table, "PRINT VAL A1") == "#ERR");
+    REQUIRE(execute(table, "PRINT VAL B1") == "#ERR");
+    REQUIRE(execute(table, "PRINT EXPR A1") == "=1/0");
+    execute(table, "SET A1 4");
+    REQUIRE(execute(table, "PRINT VAL B1") == "5");
+}
+
+TEST_CASE("commands: cycles print #ERR and do not poison later reads")
+{
+    Table table;
+    execute(table, "SET A1 =B1");
+    execute(table, "SET B1 =A1");
+    REQUIRE(execute(table, "PRINT VAL A1") == "#ERR");
+    REQUIRE(execute(table, "PRINT VAL A1") == "#ERR");
+    execute(table, "SET B1 5");
+    REQUIRE(execute(table, "PRINT VAL A1") == "5");
+    execute(table, "SET C1 =C1");
+    REQUIRE(execute(table, "PRINT VAL C1") == "#ERR");
+}
+
+TEST_CASE("commands: a bad SET keeps the old cell")
+{
+    Table table;
+    execute(table, "SET A1 5");
+    REQUIRE(startsWithError(execute(table, "SET A1 hello")));
+    REQUIRE(startsWithError(execute(table, "SET A1 =1+")));
+    REQUIRE(startsWithError(execute(table, "SET A1 --5")));
+    REQUIRE(execute(table, "PRINT EXPR A1") == "5");
+}
+
+TEST_CASE("commands: SET needs a valid reference and an expression")
+{
+    Table table;
+    REQUIRE(startsWithError(execute(table, "SET")));
+    REQUIRE(startsWithError(execute(table, "SET A1")));
+    REQUIRE(startsWithError(execute(table, "SET A1    ")));
+    REQUIRE(startsWithError(execute(table, "SET Z0 5")));
+    REQUIRE(startsWithError(execute(table, "SET 1A 5")));
+    REQUIRE(startsWithError(execute(table, "SET AAAAAAAAAAAAAA1 5")));
+}
+
+TEST_CASE("commands: PRINT with wrong arguments")
+{
+    Table table;
+    REQUIRE(startsWithError(execute(table, "PRINT")));
+    REQUIRE(startsWithError(execute(table, "PRINT VAL")));
+    REQUIRE(startsWithError(execute(table, "PRINT FOO A1")));
+    REQUIRE(startsWithError(execute(table, "PRINT VAL Z0")));
+    REQUIRE(startsWithError(execute(table, "PRINT VAL A1 B2")));
+}
+
+TEST_CASE("commands: PRINT ALL")
+{
+    Table table;
+    REQUIRE(execute(table, "PRINT VAL ALL") == "");
+    execute(table, "SET A1 5");
+    execute(table, "SET B1 =A1+2");
+    REQUIRE(execute(table, "PRINT VAL ALL") == "  | A | B\n1 | 5 | 7");
+    REQUIRE(execute(table, "PRINT EXPR ALL") == "  | A | B\n1 | 5 | =A1+2");
+    REQUIRE(execute(table, "print val all") == execute(table, "PRINT VAL ALL"));
+}
+
+TEST_CASE("commands: unknown commands and Windows line endings")
+{
+    Table table;
+    REQUIRE(startsWithError(execute(table, "XYZ")));
+    REQUIRE(startsWithError(execute(table, "SETA1 5")));
+    execute(table, "SET A1 5\r");
+    REQUIRE(execute(table, "PRINT VAL A1\r") == "5");
+}
+
+TEST_CASE("commands: very large addresses work")
+{
+    Table table;
+    const std::string big = std::string(11, 'Z') + std::string(10, '9');
+    execute(table, "SET " + big + " 7");
+    REQUIRE(execute(table, "PRINT VAL " + big) == "7");
+    REQUIRE(execute(table, "PRINT VAL A1") == "");
+}
+
+TEST_CASE("commands: SAVE and LOAD through execute")
+{
+    TempCsvFile file("cmd_save_load.csv");
+    const std::string path = file.path().string();
+    Table table;
+    execute(table, "SET A1 5");
+    execute(table, "SET B1 =A1 + 2");
+    REQUIRE(execute(table, "SAVE " + path) == "");
+    REQUIRE(file.readRaw() == "5;=A1 + 2\n");
+
+    Table other;
+    REQUIRE(execute(other, "LOAD " + path) == "");
+    REQUIRE(execute(other, "PRINT VAL B1") == "7");
+    REQUIRE(execute(other, "PRINT EXPR B1") == "=A1 + 2");
+}
+
+TEST_CASE("commands: paths with spaces, quoted or not")
+{
+    TempCsvFile file("cmd save with spaces.csv");
+    const std::string path = file.path().string();
+    Table table;
+    execute(table, "SET A1 5");
+    REQUIRE(execute(table, "SAVE \"" + path + "\"") == "");
+    REQUIRE(file.readRaw() == "5\n");
+    Table other;
+    REQUIRE(execute(other, "LOAD " + path) == "");
+    REQUIRE(execute(other, "PRINT VAL A1") == "5");
+}
+
+TEST_CASE("commands: SAVE and LOAD argument errors")
+{
+    Table table;
+    REQUIRE(startsWithError(execute(table, "SAVE")));
+    REQUIRE(startsWithError(execute(table, "LOAD")));
+    REQUIRE(startsWithError(execute(table, "SAVE \"unclosed.csv")));
+    REQUIRE(startsWithError(execute(
+        table, "LOAD " + (fs::temp_directory_path() / "missing_12345.csv").string())));
 }

@@ -71,3 +71,16 @@ std::string join(const std::vector<std::string> &parts, const std::string &separ
     }
     return result;
 }
+
+std::string_view nextWord(std::string_view &rest) noexcept
+{
+    rest = trimView(rest);
+    const std::size_t end = rest.find_first_of(" \t");
+    const std::string_view word = rest.substr(0, end);
+    if (end == std::string_view::npos)
+        rest = {};
+    else
+        rest.remove_prefix(end);
+    rest = trimView(rest);
+    return word;
+}

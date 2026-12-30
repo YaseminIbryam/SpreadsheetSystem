@@ -26,6 +26,8 @@ target_sources(
         "address.h"
         "commands.cpp"
         "commands.h"
+        "csvHandler.cpp"
+        "csvHandler.h"
 )
 
 target_link_libraries(

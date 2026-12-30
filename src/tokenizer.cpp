@@ -50,15 +50,16 @@ std::vector<Token> tokenize(const std::string &input)
             }
         else if (isLetter(c))
         {
-            tokenText += upper(c);
+            tokenText += c;
             while (++i < size && (isLetter(input[i]) || isDigit(input[i])))
             {
-                tokenText += upper(input[i]);
+                tokenText += input[i];
             }
+            std::string tokenTextUpper = upperStr(tokenText);
             if(isAddress(tokenText)) {
                 tokenType = TokenType::Address;
             }
-            else if(tokenText == "TRUE" || tokenText  == "FALSE") {
+            else if(tokenTextUpper == "TRUE" || tokenTextUpper  == "FALSE") {
                 tokenType = TokenType::Bool;
             }
             else if(i < size && input[i] == '(') {
@@ -67,6 +68,7 @@ std::vector<Token> tokenize(const std::string &input)
             else {
                 throw std::invalid_argument("Unexpected token! Couldn't recognize the token: " + tokenText + " at position " + std::to_string(i));
             }
+            tokenText = tokenTextUpper;
         }
         else if( c == '"') {
             while (++i < size && input[i] != '"')
