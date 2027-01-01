@@ -1,6 +1,6 @@
 #include "tokenizer.h"
 #include <stdexcept>
-#include "chars.h"
+#include "textHelpers.h"
 #include "date.h"
 #include "address.h"
 std::vector<Token> tokenize(const std::string &input)

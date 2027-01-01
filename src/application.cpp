@@ -1,6 +1,6 @@
 #include <iostream>
 #include "table.h"
-#include "chars.h"
+#include "textHelpers.h"
 #include "commands.h"
 
 

@@ -5,7 +5,7 @@
 #include "parser.h"
 #include "value.h"
 #include <stdexcept>
-#include "chars.h"
+#include "textHelpers.h"
 namespace
 {
 

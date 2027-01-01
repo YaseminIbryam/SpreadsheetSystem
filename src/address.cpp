@@ -1,5 +1,5 @@
 #include "address.h"
-#include "chars.h"
+#include "textHelpers.h"
 #include <stdexcept>
 #include <algorithm>
 

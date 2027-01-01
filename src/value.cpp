@@ -1,5 +1,5 @@
 #include "value.h"
-#include "chars.h"
+#include "textHelpers.h"
 #include "date.h"
 #include <utility>
 #include <stdexcept>
@@ -111,7 +111,7 @@ double Value::toNumber() const
                 ++pos;
             }
         }
-
+        
         return foundDigits ? std::stod(s.substr(0, pos)) : 0;
     }
     case ValueType::Date: // дни умножени по 86400 = 60(секунди) * 60(минути) * 24(часа)
@@ -119,7 +119,6 @@ double Value::toNumber() const
     }
     throw std::logic_error("unreachable");
 }
-// взима се представянето на стойността като литерал и се огражда в скоби.
 std::string Value::toString() const {
     switch (type())
     {

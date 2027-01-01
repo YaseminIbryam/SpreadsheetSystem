@@ -1,12 +1,12 @@
 #pragma once
 #include <string>
 
-
 struct CellAddress
 {
     unsigned long long row;
     unsigned long long col;
-    bool operator<(const CellAddress& other) const;
+    // сравнява се първо по ред, после колона
+    bool operator<(const CellAddress& other) const; // нужно е за map и set
     bool operator==(const CellAddress& other) const;
 };
 bool isAddress(const std::string &str);

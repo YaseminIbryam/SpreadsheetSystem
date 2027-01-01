@@ -1,3 +1,5 @@
+to start:  ./build/bin/calc
+
 Spreadsheet
 SET A1 5
 PRINT VAL A1

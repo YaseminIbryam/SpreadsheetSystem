@@ -14,7 +14,7 @@ namespace
     {
         return execute(table, cmd);
     }
-} // namespace
+}
 
 TEST_CASE("Commands::execute: SET and PRINT VAL basic flow")
 {
@@ -342,4 +342,19 @@ TEST_CASE("commands: SAVE and LOAD argument errors")
     REQUIRE(startsWithError(execute(table, "SAVE \"unclosed.csv")));
     REQUIRE(startsWithError(execute(
         table, "LOAD " + (fs::temp_directory_path() / "missing_12345.csv").string())));
+}
+
+TEST_CASE("commands: PRINT without a reference gives a usage message")
+{
+    Table table;
+    REQUIRE(execute(table, "PRINT VAL").find("Usage") != std::string::npos);
+    REQUIRE(execute(table, "PRINT").find("Usage") != std::string::npos);
+}
+
+TEST_CASE("commands: a huge number is a clear error")
+{
+    Table table;
+    const std::string out = execute(table, "SET A1 " + std::string(400, '9'));
+    REQUIRE(out.rfind("Error", 0) == 0);
+    REQUIRE(out.find("too large") != std::string::npos);
 }

@@ -1,5 +1,5 @@
 #include "csvHandler.h"
-#include "chars.h"
+#include "textHelpers.h"
 #include <fstream>
 #include <sstream>
 #include <stdexcept>

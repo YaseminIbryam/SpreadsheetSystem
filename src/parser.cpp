@@ -15,7 +15,14 @@ Value tokenToValue(const Token &token)
     switch (token.type)
     {
     case TokenType::Number:
-        return Value::number(std::stod(token.text));
+        try
+        {
+            return Value::number(std::stod(token.text));
+        }
+        catch (const std::out_of_range &)
+        {
+            throw std::invalid_argument("The number is too large: " + token.text);
+        }
     case TokenType::Bool:
         return Value::boolean(token.text == "TRUE");
     case TokenType::Date:
@@ -204,7 +211,7 @@ std::unique_ptr<Node> Parser::parsePrimary() {
             case TokenType::Bool:
             case TokenType::Date:
             {
-                ++pos; //минава на следващия
+                ++pos;
                 return std::make_unique<LiteralNode>(tokenToValue(tokens[pos - 1]));
             }
             default:

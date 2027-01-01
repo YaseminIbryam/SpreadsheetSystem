@@ -217,3 +217,13 @@ TEST_CASE("table: mutual cycle throws for both cells")
     REQUIRE_THROWS(table.get(at("A1")));
     REQUIRE_THROWS(table.get(at("B1")));
 }
+
+TEST_CASE("table: a long chain of cells")
+{
+    Table table;
+    table.set(at("A1"), "1");
+    for (int row = 2; row <= 22756; ++row) {
+        table.set(at("A" + std::to_string(row)),"=A" + std::to_string(row - 1) + "+1");
+    }
+    REQUIRE(table.get(at("A22756")).toNumber() == 22756);
+}

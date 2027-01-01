@@ -11,8 +11,6 @@ bool isOperator(const char ch);
 
 std::string upperStr(std::string s);
 
-bool isBlank(char c);
-
 std::string_view trimView(std::string_view sv) noexcept;
 
 void rtrim(std::string &line);

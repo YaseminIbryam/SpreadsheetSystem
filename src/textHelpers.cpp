@@ -1,4 +1,4 @@
-#include "chars.h"
+#include "textHelpers.h"
 bool isDigit(const char ch)
 {
     return '0' <= ch && ch <= '9';
@@ -36,11 +36,6 @@ std::string upperStr(std::string s)
         ch = upper(ch);
     }
     return s;
-}
-
-bool isBlank(char c)
-{
-    return std::isspace(static_cast<unsigned char>(c)) != 0;
 }
 
 std::string_view trimView(std::string_view sv) noexcept

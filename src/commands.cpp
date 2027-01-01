@@ -1,5 +1,5 @@
 #include "commands.h"
-#include "chars.h"
+#include "textHelpers.h"
 #include <stdexcept>
 #include <algorithm>
 #include "csvHandler.h"
@@ -102,11 +102,10 @@ namespace
         std::string selector = upperStr(std::string(nextWord(line)));
         std::string last = upperStr(std::string(nextWord(line)));
         std::string afterLast = std::string(nextWord(line));
-        if (!afterLast.empty())
+        if (last.empty() || !afterLast.empty())
         {
             throw std::invalid_argument("Usage: PRINT VAL/EXPR <ref>/ALL");
         }
-        std::string res;
         if (selector == "VAL")
         {
             if (last == "ALL")
